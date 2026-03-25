@@ -1,0 +1,4 @@
+monto_pipeline,prob_cierre,fecha,etapa,cliente
+58000,0.60,2026-01-20,Propuesta,Cliente A
+92000,0.45,2026-02-10,Negociación,Cliente B
+44000,0.75,2026-03-05,Cierre,Cliente C

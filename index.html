@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ORPEL — Dashboard OKR Trimestral</title>
+  <link rel="icon" type="image/svg+xml" href="assets/orpel-logo.svg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #4F8EF7; --primary-dark: #2E6FE0;
+      --secondary: #34D399;
+      --accent: #F3A546; --accent-dark: #D98830;
+      --sla: #22D3EE;
+      --bg: #09090E; --surface: #10101A; --surface-light: #18182A; --border: #22223A;
+      --text: #F0EEF8; --text-secondary: #B0ACCC; --text-muted: #6E6A8A;
+      --success: #34D399; --warning: #FBBF24; --error: #F87171;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Space Grotesk', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+    /* ── Background ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        radial-gradient(ellipse 70% 40% at 60% 0%, rgba(243,165,70,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 30% at 0% 60%, rgba(79,142,247,0.05) 0%, transparent 55%),
+        linear-gradient(rgba(79,142,247,0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,142,247,0.022) 1px, transparent 1px);
+      background-size: auto, auto, 44px 44px, 44px 44px;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(9,9,14,0.88); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 48px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .nav-logo-img { width: 38px; height: 38px; object-fit: contain; }
+    .nav-logo-text { font-weight: 700; font-size: 16px; color: var(--accent); letter-spacing: 0.5px; }
+    .nav-links { display: flex; align-items: center; gap: 2px; }
+    .nav-link {
+      padding: 7px 15px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      color: var(--text-muted); text-decoration: none; transition: all 0.2s;
+      position: relative;
+    }
+    .nav-link:hover { color: var(--text); background: var(--surface-light); }
+    .nav-link.active { color: var(--text); }
+    .nav-link.active::after {
+      content: ''; position: absolute; bottom: 4px; left: 15px; right: 15px;
+      height: 2px; background: var(--accent); border-radius: 1px;
+    }
+    .nav-cta {
+      margin-left: 10px; padding: 8px 20px; border-radius: 9px;
+      background: var(--accent); color: #09090E; font-size: 13px;
+      font-weight: 700; text-decoration: none; transition: all 0.2s;
+      font-family: inherit; border: none; cursor: pointer;
+    }
+    .nav-cta:hover { background: var(--accent-dark); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(243,165,70,0.3); }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative; z-index: 1;
+      max-width: 1200px; margin: 0 auto;
+      padding: 88px 48px 70px;
+    }
+    .hero-inner {
+      display: grid; grid-template-columns: 1fr 460px; gap: 64px; align-items: center;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid rgba(243,165,70,0.28); background: rgba(243,165,70,0.06);
+      padding: 5px 13px; border-radius: 20px; margin-bottom: 28px;
+      font-size: 11px; color: var(--accent); font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+    }
+    .hero-tag-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 7px var(--accent); animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.25;} }
+    h1 {
+      font-size: clamp(2.4rem, 4vw, 3.5rem); font-weight: 700;
+      line-height: 1.1; letter-spacing: -2px; margin-bottom: 22px;
+    }
+    .h1-brand { color: var(--accent); }
+    .h1-grad {
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-size: 16px; color: var(--text-secondary); line-height: 1.78;
+      max-width: 500px; margin-bottom: 40px;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .btn-accent {
+      padding: 12px 26px; border-radius: 10px; font-size: 14px; font-weight: 700;
+      background: var(--accent); color: #09090E; border: none; cursor: pointer;
+      text-decoration: none; font-family: inherit; display: inline-flex; align-items: center; gap: 8px;
+      transition: all 0.2s;
+    }
+    .btn-accent:hover { background: var(--accent-dark); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(243,165,70,0.35); }
+    .btn-outline {
+      padding: 11px 22px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      background: transparent; color: var(--text-secondary); border: 1px solid var(--border);
+      cursor: pointer; text-decoration: none; font-family: inherit;
+      display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s;
+    }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: rgba(79,142,247,0.06); }
+
+    /* ── Floating KPI cards (hero visual) ── */
+    .hero-visual { position: relative; }
+    .hero-glow {
+      position: absolute; inset: -60px;
+      background: radial-gradient(ellipse at center, rgba(243,165,70,0.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .kpi-grid-preview {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      position: relative; z-index: 1;
+    }
+    .kpi-prev {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 18px 16px;
+      transition: transform 0.3s ease;
+    }
+    .kpi-prev:nth-child(1) { animation: floatA 7s ease-in-out infinite; }
+    .kpi-prev:nth-child(2) { animation: floatB 7s ease-in-out infinite 1.5s; }
+    .kpi-prev:nth-child(3) { animation: floatA 7s ease-in-out infinite 3s; }
+    .kpi-prev:nth-child(4) { animation: floatB 7s ease-in-out infinite 4.5s; }
+    @keyframes floatA { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-7px);} }
+    @keyframes floatB { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-5px);} }
+    .kpi-prev-kr { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+    .kpi-prev-label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+    .kpi-prev-val { font-size: 1.7rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; letter-spacing: -1px; line-height: 1; }
+    .kpi-prev-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 12px; overflow: hidden; }
+    .kpi-prev-bar-fill { height: 100%; border-radius: 2px; }
+    .kpi-prev-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 700; padding: 3px 8px;
+      border-radius: 7px; margin-top: 8px;
+    }
+    .badge-met { background: rgba(52,211,153,0.1); color: var(--success); border: 1px solid rgba(52,211,153,0.2); }
+    .badge-miss { background: rgba(248,113,113,0.1); color: var(--error); border: 1px solid rgba(248,113,113,0.2); }
+
+    /* ── Stats grid ── */
+    .stats-grid {
+      position: relative; z-index: 1;
+      max-width: 1200px; margin: 0 auto;
+      padding: 0 48px 80px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 26px 24px; position: relative; overflow: hidden;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .stat-card:hover { transform: translateY(-2px); border-color: var(--sc); }
+    .stat-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--sc, var(--border));
+    }
+    .stat-card::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(ellipse at top, color-mix(in srgb, var(--sc, transparent) 8%, transparent) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .stat-num {
+      font-size: 2.2rem; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+      color: var(--sc, var(--text)); letter-spacing: -1.5px; line-height: 1;
+    }
+    .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 7px; letter-spacing: 0.8px; text-transform: uppercase; font-weight: 600; }
+    .stat-desc { font-size: 12px; color: var(--text-secondary); margin-top: 4px; line-height: 1.4; }
+
+    /* ── Sections ── */
+    .section { position: relative; z-index: 1; padding: 80px 48px; max-width: 1200px; margin: 0 auto; }
+    .section + .section { padding-top: 0; }
+    .section-sep { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 0 48px; }
+    .section-sep hr { border: none; border-top: 1px solid var(--border); }
+    .section-tag {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 14px;
+    }
+    .section-tag::before { content: ''; display: block; width: 18px; height: 2px; background: var(--accent); border-radius: 1px; }
+    .section-tag.sla-tag { color: var(--sla); }
+    .section-tag.sla-tag::before { background: var(--sla); }
+    h2 { font-size: clamp(1.6rem, 2.8vw, 2.1rem); font-weight: 700; letter-spacing: -0.8px; }
+    .h2-sub { display: block; color: var(--text-secondary); font-weight: 400; font-size: 15px; margin-top: 8px; letter-spacing: 0; }
+
+    /* ── Objective box ── */
+    .objective-box {
+      background: var(--surface); border: 1px solid rgba(243,165,70,0.2);
+      border-radius: 16px; padding: 36px 40px; position: relative; overflow: hidden;
+    }
+    .objective-box::before {
+      content: '"'; position: absolute; top: -8px; left: 22px;
+      font-size: 100px; color: var(--accent); opacity: 0.06; font-family: Georgia, serif; line-height: 1;
+    }
+    .objective-box::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--primary) 50%, transparent);
+    }
+    .objective-text { font-size: 15px; color: var(--text-secondary); line-height: 1.85; position: relative; z-index: 1; }
+
+    /* ── KR cards ── */
+    .kr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .kr-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px; position: relative; overflow: hidden;
+      transition: all 0.25s;
+    }
+    .kr-card::before {
+      content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 3px;
+      background: var(--krc, var(--border));
+    }
+    .kr-card:hover {
+      border-color: color-mix(in srgb, var(--krc, var(--border)) 50%, transparent);
+      transform: translateY(-3px); box-shadow: 0 16px 48px rgba(0,0,0,0.35);
+    }
+    .kr-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .kr-badge {
+      width: 38px; height: 38px; border-radius: 9px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+    }
+    .kr-name { font-weight: 700; font-size: 14px; }
+    .kr-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px; }
+    .kr-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .kr-tag {
+      font-size: 10px; padding: 3px 9px; border-radius: 6px; font-weight: 600;
+      background: var(--surface-light); color: var(--text-muted); border: 1px solid var(--border);
+    }
+
+    /* ── SLA cards ── */
+    .sla-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .sla-card {
+      background: var(--surface); border: 1px solid rgba(34,211,238,0.15);
+      border-radius: 14px; padding: 24px; position: relative; overflow: hidden; transition: all 0.25s;
+    }
+    .sla-card:hover { border-color: rgba(34,211,238,0.35); transform: translateY(-2px); }
+    .sla-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--sla), rgba(79,142,247,0.3));
+    }
+    .sla-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .sla-icon { width: 34px; height: 34px; border-radius: 8px; background: rgba(34,211,238,0.1); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .sla-card-name { font-weight: 700; font-size: 14px; }
+    .sla-clause { font-size: 10px; color: var(--sla); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+    .sla-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.65; margin-bottom: 14px; }
+    .sla-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .sla-pill { font-size: 10px; padding: 2px 8px; border-radius: 6px; font-weight: 600; background: rgba(34,211,238,0.08); color: var(--sla); border: 1px solid rgba(34,211,238,0.2); }
+
+    /* ── SLA times ── */
+    .sla-times {
+      background: var(--surface); border: 1px solid rgba(34,211,238,0.15);
+      border-radius: 14px; overflow: hidden;
+    }
+    .sla-times-head {
+      padding: 14px 22px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .sla-pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--sla); box-shadow: 0 0 8px var(--sla); animation: pulse 2s infinite; }
+    .sla-times-row { display: grid; grid-template-columns: repeat(5, 1fr); }
+    .sla-t { padding: 20px 16px; border-right: 1px solid var(--border); text-align: center; }
+    .sla-t:last-child { border-right: none; }
+    .sla-t-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .sla-t-val { font-size: 1.45rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+    .sla-t-unit { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+
+    /* ── Steps ── */
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .step-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 28px 24px; transition: all 0.25s; position: relative; overflow: hidden;
+    }
+    .step-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .step-card:hover::after { opacity: 1; }
+    .step-card::after {
+      content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s; pointer-events: none;
+      background: radial-gradient(circle at top left, rgba(79,142,247,0.06) 0%, transparent 60%);
+    }
+    .step-n {
+      width: 38px; height: 38px; border-radius: 9px;
+      background: rgba(79,142,247,0.1); border: 1px solid rgba(79,142,247,0.22);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 13px;
+      color: var(--primary); margin-bottom: 18px;
+    }
+    .step-title { font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+    .step-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.65; }
+
+    /* ── Footer ── */
+    footer { position: relative; z-index: 1; border-top: 1px solid var(--border); padding: 36px 48px; }
+    .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+    .footer-brand { display: flex; align-items: center; gap: 10px; }
+    .footer-logo { width: 30px; height: 30px; object-fit: contain; }
+    .footer-name { font-weight: 700; font-size: 14px; color: var(--accent); }
+    .footer-tagline { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .footer-nav { display: flex; gap: 24px; }
+    .footer-link { font-size: 13px; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+    .footer-link:hover { color: var(--text); }
+    .footer-copy { font-size: 12px; color: var(--text-muted); }
+
+    /* ── Responsive ── */
+    @media (max-width: 960px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      nav { padding: 0 20px; }
+      .nav-links .nav-link { display: none; }
+      .hero { padding: 60px 20px 40px; }
+      .section { padding: 60px 20px; }
+      .stats-grid { padding: 0 20px 60px; grid-template-columns: 1fr 1fr; }
+      .section-sep { padding: 0 20px; }
+      .steps { grid-template-columns: 1fr; }
+      .sla-times-row { grid-template-columns: repeat(3, 1fr); }
+      footer { padding: 28px 20px; }
+      .footer-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img class="nav-logo-img" src="assets/orpel-logo.svg" alt="ORPEL"/>
+    <span class="nav-logo-text">ORPEL</span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-link active" href="index.html">Inicio</a>
+    <a class="nav-link" href="upload.html">Carga de Datos</a>
+    <a class="nav-link" href="dashboard.html">Dashboard</a>
+    <a class="nav-cta" href="dashboard.html">Ver Dashboard →</a>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-tag"><span class="hero-tag-dot"></span> Sistema OKR · Q1 2026</div>
+      <h1>Mide lo que<br/>importa en<br/><span class="h1-brand">ORPEL</span></h1>
+      <p class="hero-sub">Sistema portable de seguimiento OKR — visualiza KPIs, analiza tendencias y evalúa el cumplimiento de SLAs en tiempo real. Sin servidores externos, sin dependencias.</p>
+      <div class="hero-actions">
+        <a href="upload.html" class="btn-accent">Cargar datos →</a>
+        <button class="btn-outline" onclick="runDemo()">Ver demo</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-glow"></div>
+      <div class="kpi-grid-preview">
+        <div class="kpi-prev" style="border-color:rgba(79,142,247,0.22);">
+          <div class="kpi-prev-kr" style="color:#4F8EF7;">KR1 · Clientes</div>
+          <div class="kpi-prev-label">% Nuevos Clientes</div>
+          <div class="kpi-prev-val" style="color:#4F8EF7;">22.7%</div>
+          <div class="kpi-prev-badge badge-met">✓ Meta ≥20%</div>
+          <div class="kpi-prev-bar"><div class="kpi-prev-bar-fill" style="width:88%;background:#4F8EF7;"></div></div>
+        </div>
+        <div class="kpi-prev" style="border-color:rgba(52,211,153,0.22);">
+          <div class="kpi-prev-kr" style="color:#34D399;">KR3 · Entregables</div>
+          <div class="kpi-prev-label">On Time Delivery</div>
+          <div class="kpi-prev-val" style="color:#34D399;">91.4%</div>
+          <div class="kpi-prev-badge badge-met">✓ Meta ≥90%</div>
+          <div class="kpi-prev-bar"><div class="kpi-prev-bar-fill" style="width:91%;background:#34D399;"></div></div>
+        </div>
+        <div class="kpi-prev" style="border-color:rgba(243,165,70,0.22);">
+          <div class="kpi-prev-kr" style="color:#F3A546;">KR4 · Calidad</div>
+          <div class="kpi-prev-label">CSAT</div>
+          <div class="kpi-prev-val" style="color:#F3A546;">4.4/5</div>
+          <div class="kpi-prev-badge badge-miss">↓ Meta ≥4.5</div>
+          <div class="kpi-prev-bar"><div class="kpi-prev-bar-fill" style="width:88%;background:#F3A546;"></div></div>
+        </div>
+        <div class="kpi-prev" style="border-color:rgba(34,211,238,0.22);">
+          <div class="kpi-prev-kr" style="color:#22D3EE;">KR5 · SLA</div>
+          <div class="kpi-prev-label">Respuesta ≤24h</div>
+          <div class="kpi-prev-val" style="color:#22D3EE;">90.9%</div>
+          <div class="kpi-prev-badge badge-met">✓ Meta ≥90%</div>
+          <div class="kpi-prev-bar"><div class="kpi-prev-bar-fill" style="width:91%;background:#22D3EE;"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Stats ── -->
+<div class="stats-grid">
+  <div class="stat-card" style="--sc: #F3A546;">
+    <div class="stat-num">5</div>
+    <div class="stat-label">KRs activos</div>
+    <div class="stat-desc">Resultados clave del trimestre</div>
+  </div>
+  <div class="stat-card" style="--sc: #4F8EF7;">
+    <div class="stat-num">12</div>
+    <div class="stat-label">KPIs medidos</div>
+    <div class="stat-desc">Cálculo automático por fórmula</div>
+  </div>
+  <div class="stat-card" style="--sc: #34D399;">
+    <div class="stat-num">4</div>
+    <div class="stat-label">Cláusulas SLA</div>
+    <div class="stat-desc">Compromisos contractuales</div>
+  </div>
+  <div class="stat-card" style="--sc: #22D3EE;">
+    <div class="stat-num">Q1</div>
+    <div class="stat-label">Trimestre 2026</div>
+    <div class="stat-desc">Enero – Marzo 2026</div>
+  </div>
+</div>
+
+<!-- ── Objetivo ── -->
+<section class="section">
+  <div style="margin-bottom:40px;">
+    <div class="section-tag">Objetivo General</div>
+    <h2>OKR · ORPEL <span class="h2-sub">Crecimiento trimestral sostenible</span></h2>
+  </div>
+  <div class="objective-box">
+    <p class="objective-text">Lograr crecimiento trimestral sostenible en ORPEL incrementando la captación de nuevos clientes, mejorando la proyección y cierre de ventas, y elevando la eficiencia de entrega y calidad de proyectos de desarrollo (web, móvil, UX y consultoría), manteniendo rentabilidad y estándares internos (ADN ORPEL).</p>
+  </div>
+</section>
+
+<div class="section-sep"><hr/></div>
+
+<!-- ── KRs ── -->
+<section class="section">
+  <div style="margin-bottom:40px;">
+    <div class="section-tag">Resultados Clave</div>
+    <h2>Estructura de KRs <span class="h2-sub">5 áreas · 12 indicadores clave</span></h2>
+  </div>
+  <div class="kr-grid">
+    <div class="kr-card" style="--krc:#4F8EF7;">
+      <div class="kr-head">
+        <div class="kr-badge" style="background:rgba(79,142,247,0.12);color:#4F8EF7;">KR1</div>
+        <div class="kr-name" style="color:#4F8EF7;">Crecimiento de Clientes</div>
+      </div>
+      <p class="kr-desc">Incrementar la captación de nuevos clientes B2B para servicios de desarrollo y consultoría tecnológica.</p>
+      <div class="kr-tags">
+        <span class="kr-tag" style="border-color:rgba(79,142,247,0.3);color:#4F8EF7;">% Nuevos Clientes</span>
+        <span class="kr-tag" style="border-color:rgba(79,142,247,0.3);color:#4F8EF7;">Incremento Neto</span>
+      </div>
+    </div>
+    <div class="kr-card" style="--krc:#34D399;">
+      <div class="kr-head">
+        <div class="kr-badge" style="background:rgba(52,211,153,0.12);color:#34D399;">KR2</div>
+        <div class="kr-name" style="color:#34D399;">Ventas y Proyección</div>
+      </div>
+      <p class="kr-desc">Aumentar la proyección de ventas y mejorar el cierre comercial durante el trimestre.</p>
+      <div class="kr-tags">
+        <span class="kr-tag" style="border-color:rgba(52,211,153,0.3);color:#34D399;">Pipeline Ponderado</span>
+        <span class="kr-tag" style="border-color:rgba(52,211,153,0.3);color:#34D399;">Tasa de Cierre</span>
+      </div>
+    </div>
+    <div class="kr-card" style="--krc:#FB923C;">
+      <div class="kr-head">
+        <div class="kr-badge" style="background:rgba(251,146,60,0.12);color:#FB923C;">KR3</div>
+        <div class="kr-name" style="color:#FB923C;">Cumplimiento de Entregables</div>
+      </div>
+      <p class="kr-desc">Elevar el cumplimiento de entregables y la entrega a tiempo de proyectos (On Time Delivery).</p>
+      <div class="kr-tags">
+        <span class="kr-tag" style="border-color:rgba(251,146,60,0.3);color:#FB923C;">% Completados</span>
+        <span class="kr-tag" style="border-color:rgba(251,146,60,0.3);color:#FB923C;">OTD</span>
+      </div>
+    </div>
+    <div class="kr-card" style="--krc:#A78BFA;">
+      <div class="kr-head">
+        <div class="kr-badge" style="background:rgba(167,139,250,0.12);color:#A78BFA;">KR4</div>
+        <div class="kr-name" style="color:#A78BFA;">Calidad ADN ORPEL</div>
+      </div>
+      <p class="kr-desc">Reducir retrabajos y asegurar calidad en primera entrega, elevando la satisfacción del cliente.</p>
+      <div class="kr-tags">
+        <span class="kr-tag" style="border-color:rgba(167,139,250,0.3);color:#A78BFA;">First Time Right</span>
+        <span class="kr-tag" style="border-color:rgba(167,139,250,0.3);color:#A78BFA;">CSAT</span>
+      </div>
+    </div>
+    <div class="kr-card" style="--krc:#22D3EE;">
+      <div class="kr-head">
+        <div class="kr-badge" style="background:rgba(34,211,238,0.12);color:#22D3EE;">SLA</div>
+        <div class="kr-name" style="color:#22D3EE;">Nivel de Servicio</div>
+      </div>
+      <p class="kr-desc">Cumplir los Acuerdos de Nivel de Servicio en comunicación, hitos, calidad y soporte post-venta.</p>
+      <div class="kr-tags">
+        <span class="kr-tag" style="border-color:rgba(34,211,238,0.3);color:#22D3EE;">Respuesta ≤24h</span>
+        <span class="kr-tag" style="border-color:rgba(34,211,238,0.3);color:#22D3EE;">Hitos</span>
+        <span class="kr-tag" style="border-color:rgba(34,211,238,0.3);color:#22D3EE;">Defectos</span>
+        <span class="kr-tag" style="border-color:rgba(34,211,238,0.3);color:#22D3EE;">Soporte</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-sep"><hr/></div>
+
+<!-- ── SLA ── -->
+<section class="section">
+  <div style="margin-bottom:40px;">
+    <div class="section-tag sla-tag">Acuerdos de Nivel de Servicio</div>
+    <h2>Marco SLA — ORPEL <span class="h2-sub">Compromisos contractuales monitoreados por cláusula</span></h2>
+  </div>
+  <div class="sla-cards">
+    <div class="sla-card">
+      <div class="sla-card-head">
+        <div class="sla-icon">💬</div>
+        <div><div class="sla-card-name">Comunicación</div><div class="sla-clause">Cláusula 1.1</div></div>
+      </div>
+      <p class="sla-desc">Respuesta a cualquier solicitud o incidencia en <strong style="color:var(--sla);">≤ 24 horas hábiles</strong>. Canales: tickets, correo y reuniones agendadas. Registro documental obligatorio.</p>
+      <div class="sla-tags"><span class="sla-pill">Meta ≥ 90%</span><span class="sla-pill">KPI activo</span></div>
+    </div>
+    <div class="sla-card">
+      <div class="sla-card-head">
+        <div class="sla-icon">📅</div>
+        <div><div class="sla-card-name">Entrega de Proyectos</div><div class="sla-clause">Cláusula 1.2</div></div>
+      </div>
+      <p class="sla-desc">Hitos calendarizados en SOW con <strong style="color:var(--sla);">≥ 95% en fecha acordada</strong>. Cambios gestionados mediante Change Request (CR) con impacto aprobado.</p>
+      <div class="sla-tags"><span class="sla-pill">Meta ≥ 95%</span><span class="sla-pill">CR requerido</span><span class="sla-pill">KPI activo</span></div>
+    </div>
+    <div class="sla-card">
+      <div class="sla-card-head">
+        <div class="sla-icon">✅</div>
+        <div><div class="sla-card-name">Garantía de Calidad</div><div class="sla-clause">Cláusula 2.1</div></div>
+      </div>
+      <p class="sla-desc">Software entregado conforme a especificaciones. <strong style="color:var(--sla);">≤ 2 defectos mayores por entrega</strong>. Correcciones en garantía (90 días) sin costo adicional.</p>
+      <div class="sla-tags"><span class="sla-pill">≤ 2 def./ent.</span><span class="sla-pill">Garantía 90d</span><span class="sla-pill">KPI activo</span></div>
+    </div>
+    <div class="sla-card">
+      <div class="sla-card-head">
+        <div class="sla-icon">🛠️</div>
+        <div><div class="sla-card-name">Soporte Técnico</div><div class="sla-clause">Cláusula 2.2</div></div>
+      </div>
+      <p class="sla-desc">Disponible <strong style="color:var(--sla);">Lun–Vie 9:00–18:00 CST</strong>. 1ª respuesta ≤ 8h. Incidencias críticas ≤ 4h. Errores menores ≤ 3 días hábiles.</p>
+      <div class="sla-tags"><span class="sla-pill">Meta ≥ 90%</span><span class="sla-pill">Crítico ≤ 4h</span><span class="sla-pill">KPI activo</span></div>
+    </div>
+  </div>
+  <div class="sla-times">
+    <div class="sla-times-head">
+      <div class="sla-pulse"></div>
+      <span style="font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);">Tiempos de respuesta garantizados</span>
+    </div>
+    <div class="sla-times-row">
+      <div class="sla-t"><div class="sla-t-label">Solicitud general</div><div class="sla-t-val" style="color:var(--sla);">24h</div><div class="sla-t-unit">hábiles</div></div>
+      <div class="sla-t"><div class="sla-t-label">Soporte 1ª resp.</div><div class="sla-t-val" style="color:var(--sla);">8h</div><div class="sla-t-unit">hábiles</div></div>
+      <div class="sla-t"><div class="sla-t-label">Incidencia crítica</div><div class="sla-t-val" style="color:var(--error);">4h</div><div class="sla-t-unit">hábiles</div></div>
+      <div class="sla-t"><div class="sla-t-label">Errores menores</div><div class="sla-t-val" style="color:var(--warning);">3d</div><div class="sla-t-unit">hábiles</div></div>
+      <div class="sla-t"><div class="sla-t-label">Garantía defectos</div><div class="sla-t-val" style="color:var(--warning);">90d</div><div class="sla-t-unit">post-entrega</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-sep"><hr/></div>
+
+<!-- ── Cómo funciona ── -->
+<section class="section">
+  <div style="margin-bottom:40px;">
+    <div class="section-tag">Cómo funciona</div>
+    <h2>Tres pasos <span class="h2-sub">Desde cero hasta tus KPIs en minutos</span></h2>
+  </div>
+  <div class="steps">
+    <div class="step-card">
+      <div class="step-n">01</div>
+      <div class="step-title">Carga de datos</div>
+      <p class="step-desc">Selecciona un KPI, elige entre modo CSV o entrada manual, y sube tu información del trimestre.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-n">02</div>
+      <div class="step-title">Validación automática</div>
+      <p class="step-desc">El sistema valida tipos, rangos y formatos. Los errores se explican en español con instrucciones claras.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-n">03</div>
+      <div class="step-title">Visualización en vivo</div>
+      <p class="step-desc">El dashboard calcula automáticamente cada KPI y muestra gráficas de tendencia con estado de meta.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-n">04</div>
+      <div class="step-title">Prueba el demo</div>
+      <p class="step-desc">Usa "Ver demo" en el hero para cargar datos de ejemplo y explorar todas las funciones sin cargar nada.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img class="footer-logo" src="assets/orpel-logo.svg" alt="ORPEL"/>
+      <div>
+        <div class="footer-name">ORPEL</div>
+        <div class="footer-tagline">Desarrollo y Consultoría Tecnológica</div>
+      </div>
+    </div>
+    <div class="footer-nav">
+      <a class="footer-link" href="index.html">Inicio</a>
+      <a class="footer-link" href="upload.html">Carga de Datos</a>
+      <a class="footer-link" href="dashboard.html">Dashboard</a>
+    </div>
+    <div class="footer-copy">Sistema OKR Portable · Q1 2026</div>
+  </div>
+</footer>
+
+<script src="scripts/dataManager.js"></script>
+<script>
+  const EXAMPLE_DATA = {
+    clientes_trimestre: [
+      {clientes_nuevos:5,clientes_totales:22,fecha:'2026-01-15',industria:'Tecnología'},
+      {clientes_nuevos:7,clientes_totales:28,fecha:'2026-02-15',industria:'Retail'},
+      {clientes_nuevos:6,clientes_totales:25,fecha:'2026-03-15',industria:'Salud'}
+    ],
+    movimiento_clientes: [
+      {clientes_nuevos:5,clientes_perdidos:1,fecha:'2026-01-15',motivo_baja:'Precio'},
+      {clientes_nuevos:7,clientes_perdidos:2,fecha:'2026-02-15',motivo_baja:'Competencia'},
+      {clientes_nuevos:6,clientes_perdidos:1,fecha:'2026-03-15',motivo_baja:'Presupuesto'}
+    ],
+    pipeline_ventas: [
+      {monto_pipeline:50000,prob_cierre:0.7,fecha:'2026-01-20',etapa:'Propuesta',cliente:'Cliente A'},
+      {monto_pipeline:80000,prob_cierre:0.5,fecha:'2026-02-10',etapa:'Negociación',cliente:'Cliente B'},
+      {monto_pipeline:35000,prob_cierre:0.9,fecha:'2026-03-05',etapa:'Cierre',cliente:'Cliente C'}
+    ],
+    oportunidades: [
+      {oportunidades_ganadas:3,oportunidades_totales:10,fecha:'2026-01-31'},
+      {oportunidades_ganadas:5,oportunidades_totales:16,fecha:'2026-02-28'},
+      {oportunidades_ganadas:4,oportunidades_totales:14,fecha:'2026-03-31'}
+    ],
+    entregables_proyecto: [
+      {entregables_completados:18,entregables_planificados:20,fecha:'2026-01-31',proyecto:'App Móvil'},
+      {entregables_completados:22,entregables_planificados:23,fecha:'2026-02-28',proyecto:'Portal Web'},
+      {entregables_completados:15,entregables_planificados:15,fecha:'2026-03-31',proyecto:'Consultoría UX'}
+    ],
+    entregas: [
+      {entregas_a_tiempo:9,entregas_totales:10,fecha:'2026-01-31',equipo:'Frontend'},
+      {entregas_a_tiempo:11,entregas_totales:12,fecha:'2026-02-28',equipo:'Backend'},
+      {entregas_a_tiempo:8,entregas_totales:9,fecha:'2026-03-31',equipo:'Full Stack'}
+    ],
+    calidad_entregas: [
+      {entregas_sin_retrabajo:8,entregas_totales:10,fecha:'2026-01-31',severidad:'Baja'},
+      {entregas_sin_retrabajo:10,entregas_totales:11,fecha:'2026-02-28',severidad:'Media'},
+      {entregas_sin_retrabajo:9,entregas_totales:10,fecha:'2026-03-31',severidad:'Baja'}
+    ],
+    encuestas_clientes: [
+      {suma_calificaciones:22,num_respuestas:5,fecha:'2026-01-31',proyecto:'App Móvil'},
+      {suma_calificaciones:18,num_respuestas:4,fecha:'2026-02-28',proyecto:'Portal Web'},
+      {suma_calificaciones:23,num_respuestas:5,fecha:'2026-03-31',proyecto:'Consultoría UX'}
+    ],
+    sla_comunicacion: [
+      {tickets_respondidos_24h:27,tickets_totales:32,fecha:'2026-01-31',canal:'Portal/Correo'},
+      {tickets_respondidos_24h:33,tickets_totales:37,fecha:'2026-02-28',canal:'Portal/Correo'},
+      {tickets_respondidos_24h:30,tickets_totales:33,fecha:'2026-03-31',canal:'Portal/Correo'}
+    ],
+    sla_hitos: [
+      {hitos_a_tiempo:8,hitos_totales:10,fecha:'2026-01-31',proyecto:'App Móvil ORPEL'},
+      {hitos_a_tiempo:9,hitos_totales:12,fecha:'2026-02-28',proyecto:'Portal Web Cliente'},
+      {hitos_a_tiempo:8,hitos_totales:10,fecha:'2026-03-31',proyecto:'Consultoría UX'}
+    ],
+    sla_defectos: [
+      {defectos_mayores:2,entregas_revisadas:10,fecha:'2026-01-31',proyecto:'App Móvil ORPEL'},
+      {defectos_mayores:1,entregas_revisadas:11,fecha:'2026-02-28',proyecto:'Portal Web Cliente'},
+      {defectos_mayores:2,entregas_revisadas:9,fecha:'2026-03-31',proyecto:'Consultoría UX'}
+    ],
+    sla_soporte: [
+      {incidencias_resueltas_plazo:11,incidencias_totales:13,fecha:'2026-01-31',tipo:'Errores menores'},
+      {incidencias_resueltas_plazo:13,incidencias_totales:14,fecha:'2026-02-28',tipo:'Errores menores'},
+      {incidencias_resueltas_plazo:10,incidencias_totales:12,fecha:'2026-03-31',tipo:'Correcciones'}
+    ]
+  };
+
+  function runDemo() {
+    Object.entries(EXAMPLE_DATA).forEach(([t, rows]) => DataManager.saveTable(t, rows));
+    window.location.href = 'dashboard.html';
+  }
+</script>
+</body>
+</html>

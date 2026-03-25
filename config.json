@@ -1,0 +1,230 @@
+{
+  "metadata": {
+    "prompt_author": "Ángel Cruz",
+    "system_mode": "Portable",
+    "generated_with": "AI-assisted generation",
+    "year": "2026"
+  },
+  "business": {
+    "name": "ORPEL",
+    "fullName": "ORPEL – Desarrollo y Consultoría Tecnológica",
+    "objective": "Lograr crecimiento trimestral sostenible en ORPEL incrementando la captación de nuevos clientes, mejorando la proyección y cierre de ventas, elevando la eficiencia de entrega y calidad de proyectos, y garantizando el cumplimiento de los Acuerdos de Nivel de Servicio (SLA) definidos."
+  },
+  "style": {
+    "theme": "moderno",
+    "palette": "automatica",
+    "colors": {
+      "primary": "#4F8EF7",
+      "primaryDark": "#2E6FE0",
+      "primaryLight": "#7AACFF",
+      "secondary": "#34D399",
+      "accent": "#FB923C",
+      "background": "#0C0C10",
+      "surface": "#131318",
+      "surfaceLight": "#1C1C24",
+      "surfaceBorder": "#2A2A36",
+      "textPrimary": "#F0EEF8",
+      "textSecondary": "#B8B4CC",
+      "textMuted": "#7A768C",
+      "success": "#34D399",
+      "warning": "#FBBF24",
+      "error": "#F87171",
+      "chartColors": ["#4F8EF7","#34D399","#FB923C","#A78BFA","#FBBF24","#F87171","#22D3EE","#84CC16"]
+    }
+  },
+  "krs": [
+    {
+      "id": "kr1",
+      "name": "KR 1 – Crecimiento de clientes",
+      "description": "Incrementar la captación de nuevos clientes (B2B) para servicios de desarrollo y consultoría.",
+      "kpis": ["kpi_nuevos_clientes", "kpi_incremento_neto"]
+    },
+    {
+      "id": "kr2",
+      "name": "KR 2 – Ventas y proyección",
+      "description": "Aumentar la proyección de ventas y mejorar el cierre comercial en el trimestre.",
+      "kpis": ["kpi_pipeline", "kpi_tasa_cierre"]
+    },
+    {
+      "id": "kr3",
+      "name": "KR 3 – Cumplimiento de entregables",
+      "description": "Elevar el cumplimiento de entregables y la entrega a tiempo de proyectos (On Time Delivery).",
+      "kpis": ["kpi_entregables", "kpi_otd"]
+    },
+    {
+      "id": "kr4",
+      "name": "KR 4 – Calidad y estándar ORPEL",
+      "description": "Reducir retrabajos y asegurar calidad en primera entrega (First Time Right), elevando satisfacción del cliente.",
+      "kpis": ["kpi_ftr", "kpi_csat"]
+    },
+    {
+      "id": "kr5",
+      "name": "KR 5 – SLA y Nivel de Servicio",
+      "description": "Cumplir los Acuerdos de Nivel de Servicio en comunicación, entrega de hitos, calidad y soporte post-venta.",
+      "kpis": ["kpi_sla_comunicacion", "kpi_sla_hitos", "kpi_sla_defectos", "kpi_sla_soporte"]
+    }
+  ],
+  "kpis": {
+    "kpi_nuevos_clientes": {
+      "id": "kpi_nuevos_clientes",
+      "kr": "kr1",
+      "name": "% de nuevos clientes",
+      "description": "Porcentaje de clientes nuevos respecto al total de clientes atendidos en el trimestre.",
+      "formula": "(clientes_nuevos / clientes_totales) * 100",
+      "formulaVars": ["clientes_nuevos", "clientes_totales"],
+      "chartType": "line",
+      "table": "clientes_trimestre",
+      "unit": "%",
+      "goal": 20,
+      "goalLabel": "≥ 20%"
+    },
+    "kpi_incremento_neto": {
+      "id": "kpi_incremento_neto",
+      "kr": "kr1",
+      "name": "Incremento neto de clientes",
+      "description": "Crecimiento neto de clientes (altas menos bajas) durante el trimestre.",
+      "formula": "clientes_nuevos - clientes_perdidos",
+      "formulaVars": ["clientes_nuevos", "clientes_perdidos"],
+      "chartType": "bar",
+      "table": "movimiento_clientes",
+      "unit": "clientes",
+      "goal": 8,
+      "goalLabel": "≥ +8 clientes"
+    },
+    "kpi_pipeline": {
+      "id": "kpi_pipeline",
+      "kr": "kr2",
+      "name": "Proyección de ventas (pipeline)",
+      "description": "Valor proyectado del pipeline ponderado por probabilidad de cierre.",
+      "formula": "monto_pipeline * prob_cierre",
+      "formulaVars": ["monto_pipeline", "prob_cierre"],
+      "chartType": "bar",
+      "table": "pipeline_ventas",
+      "unit": "$",
+      "goal": null,
+      "goalLabel": "≥ Meta del equipo"
+    },
+    "kpi_tasa_cierre": {
+      "id": "kpi_tasa_cierre",
+      "kr": "kr2",
+      "name": "Tasa de cierre comercial",
+      "description": "Porcentaje de oportunidades ganadas respecto a oportunidades totales del trimestre.",
+      "formula": "(oportunidades_ganadas / oportunidades_totales) * 100",
+      "formulaVars": ["oportunidades_ganadas", "oportunidades_totales"],
+      "chartType": "doughnut",
+      "table": "oportunidades",
+      "unit": "%",
+      "goal": 25,
+      "goalLabel": "≥ 25%"
+    },
+    "kpi_entregables": {
+      "id": "kpi_entregables",
+      "kr": "kr3",
+      "name": "% de entregables completados",
+      "description": "Porcentaje de entregables completados respecto al total planificado en el trimestre.",
+      "formula": "(entregables_completados / entregables_planificados) * 100",
+      "formulaVars": ["entregables_completados", "entregables_planificados"],
+      "chartType": "line",
+      "table": "entregables_proyecto",
+      "unit": "%",
+      "goal": 95,
+      "goalLabel": "≥ 95%"
+    },
+    "kpi_otd": {
+      "id": "kpi_otd",
+      "kr": "kr3",
+      "name": "On Time Delivery (OTD)",
+      "description": "Porcentaje de entregas realizadas dentro de la fecha comprometida.",
+      "formula": "(entregas_a_tiempo / entregas_totales) * 100",
+      "formulaVars": ["entregas_a_tiempo", "entregas_totales"],
+      "chartType": "pie",
+      "table": "entregas",
+      "unit": "%",
+      "goal": 90,
+      "goalLabel": "≥ 90%"
+    },
+    "kpi_ftr": {
+      "id": "kpi_ftr",
+      "kr": "kr4",
+      "name": "First Time Right (FTR)",
+      "description": "Porcentaje de entregas aceptadas sin retrabajo (sin correcciones críticas posteriores).",
+      "formula": "(entregas_sin_retrabajo / entregas_totales) * 100",
+      "formulaVars": ["entregas_sin_retrabajo", "entregas_totales"],
+      "chartType": "doughnut",
+      "table": "calidad_entregas",
+      "unit": "%",
+      "goal": 85,
+      "goalLabel": "≥ 85%"
+    },
+    "kpi_csat": {
+      "id": "kpi_csat",
+      "kr": "kr4",
+      "name": "Satisfacción del cliente (CSAT)",
+      "description": "Promedio de calificación del cliente al cierre de entregable/proyecto (escala 1–5).",
+      "formula": "suma_calificaciones / num_respuestas",
+      "formulaVars": ["suma_calificaciones", "num_respuestas"],
+      "chartType": "radar",
+      "table": "encuestas_clientes",
+      "unit": "/5",
+      "goal": 4.5,
+      "goalLabel": "≥ 4.5/5"
+    },
+    "kpi_sla_comunicacion": {
+      "id": "kpi_sla_comunicacion",
+      "kr": "kr5",
+      "name": "SLA – Respuesta ≤ 24h",
+      "description": "% de tickets o solicitudes respondidos en ≤ 24 horas hábiles. Meta: ≥ 90% por portal oficial.",
+      "formula": "(tickets_respondidos_24h / tickets_totales) * 100",
+      "formulaVars": ["tickets_respondidos_24h", "tickets_totales"],
+      "chartType": "line",
+      "table": "sla_comunicacion",
+      "unit": "%",
+      "goal": 90,
+      "goalLabel": "≥ 90%",
+      "slaClause": "Cláusula 1.1"
+    },
+    "kpi_sla_hitos": {
+      "id": "kpi_sla_hitos",
+      "kr": "kr5",
+      "name": "SLA – Cumplimiento de hitos",
+      "description": "% de hitos calendarizados entregados en fecha acordada. Meta: ≥ 95% (SOW mensual).",
+      "formula": "(hitos_a_tiempo / hitos_totales) * 100",
+      "formulaVars": ["hitos_a_tiempo", "hitos_totales"],
+      "chartType": "bar",
+      "table": "sla_hitos",
+      "unit": "%",
+      "goal": 95,
+      "goalLabel": "≥ 95%",
+      "slaClause": "Cláusula 1.2"
+    },
+    "kpi_sla_defectos": {
+      "id": "kpi_sla_defectos",
+      "kr": "kr5",
+      "name": "SLA – Defectos por entrega",
+      "description": "Número de defectos mayores detectados por entrega. Meta: ≤ 2 defectos mayores por entrega.",
+      "formula": "defectos_mayores / entregas_revisadas",
+      "formulaVars": ["defectos_mayores", "entregas_revisadas"],
+      "chartType": "bar",
+      "table": "sla_defectos",
+      "unit": "def/ent",
+      "goal": 0.2,
+      "goalLabel": "≤ 2 def. / entrega",
+      "goalInverted": true,
+      "slaClause": "Cláusula 2.1"
+    },
+    "kpi_sla_soporte": {
+      "id": "kpi_sla_soporte",
+      "kr": "kr5",
+      "name": "SLA – Resolución en plazo",
+      "description": "% de incidencias (errores menores) resueltas dentro del plazo SLA de ≤ 3 días hábiles.",
+      "formula": "(incidencias_resueltas_plazo / incidencias_totales) * 100",
+      "formulaVars": ["incidencias_resueltas_plazo", "incidencias_totales"],
+      "chartType": "doughnut",
+      "table": "sla_soporte",
+      "unit": "%",
+      "goal": 90,
+      "goalLabel": "≥ 90%",
+      "slaClause": "Cláusula 2.2"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-label="Logo ORPEL">
+  <defs>
+    <style>
+      .line { fill: none; stroke: #201c22; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+      .orange { fill: #f3a546; }
+      .dark { fill: #201c22; }
+      .txt { font: 800 64px 'Arial Black', 'Segoe UI', sans-serif; fill: #201c22; letter-spacing: 2px; }
+    </style>
+  </defs>
+  <circle class="line" cx="206" cy="170" r="132"/>
+  <path class="orange" d="M206 54a116 116 0 0 1 80 33l-26 30a76 76 0 0 0-54-23 76 76 0 1 0 52 132l27 29a116 116 0 1 1-79-201z"/>
+  <path class="dark" d="M124 86a116 116 0 0 1 162 4l-26 30a76 76 0 0 0-106-2z"/>
+  <path class="dark" d="M289 227l25 29a116 116 0 0 1-83 30v-40a76 76 0 0 0 58-19z"/>
+  <path class="orange" d="M314 50l26 22-44 52-8 49-47 56-31-26 48-56 8-49z"/>
+  <path class="orange" d="M352 94l26 22-44 52-8 49-47 56-31-26 48-56 8-49z"/>
+  <rect x="44" y="304" width="244" height="76" rx="16" fill="#f7f3ed" stroke="#201c22" stroke-width="8"/>
+  <line class="line" x1="44" y1="340" x2="26" y2="340"/>
+  <line class="line" x1="288" y1="340" x2="306" y2="340"/>
+  <text x="66" y="360" class="txt">ORPEL</text>
+</svg>

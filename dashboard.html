@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ORPEL — Dashboard OKR</title>
+  <link rel="icon" type="image/svg+xml" href="assets/orpel-logo.svg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #4F8EF7; --primary-dark: #2E6FE0;
+      --secondary: #34D399;
+      --accent: #F3A546; --accent-dark: #D98830;
+      --sla: #22D3EE;
+      --bg: #09090E; --surface: #10101A; --surface-light: #18182A; --border: #22223A;
+      --text: #F0EEF8; --text-secondary: #B0ACCC; --text-muted: #6E6A8A;
+      --success: #34D399; --warning: #FBBF24; --error: #F87171;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'Space Grotesk', sans-serif; min-height: 100vh; }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        radial-gradient(ellipse 60% 30% at 100% 0%, rgba(243,165,70,0.05) 0%, transparent 55%),
+        linear-gradient(rgba(79,142,247,0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,142,247,0.018) 1px, transparent 1px);
+      background-size: auto, 44px 44px, 44px 44px;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(9,9,14,0.9); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 48px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .nav-logo-img { width: 38px; height: 38px; object-fit: contain; }
+    .nav-logo-text { font-weight: 700; font-size: 16px; color: var(--accent); letter-spacing: 0.5px; }
+    .nav-links { display: flex; align-items: center; gap: 2px; }
+    .nav-link {
+      padding: 7px 15px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      color: var(--text-muted); text-decoration: none; transition: all 0.2s; position: relative;
+    }
+    .nav-link:hover { color: var(--text); background: var(--surface-light); }
+    .nav-link.active { color: var(--text); }
+    .nav-link.active::after {
+      content: ''; position: absolute; bottom: 4px; left: 15px; right: 15px;
+      height: 2px; background: var(--accent); border-radius: 1px;
+    }
+    .nav-cta {
+      margin-left: 10px; padding: 8px 20px; border-radius: 9px;
+      background: var(--accent); color: #09090E; font-size: 13px;
+      font-weight: 700; text-decoration: none; transition: all 0.2s;
+    }
+    .nav-cta:hover { background: var(--accent-dark); box-shadow: 0 6px 20px rgba(243,165,70,0.3); }
+    .refresh-btn {
+      padding: 7px 14px; border-radius: 8px; background: var(--surface);
+      color: var(--text-muted); border: 1px solid var(--border); font-size: 12px;
+      cursor: pointer; font-family: inherit; transition: all 0.2s;
+      display: flex; align-items: center; gap: 5px; margin-left: 8px;
+    }
+    .refresh-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* ── Page ── */
+    .page { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 40px 48px 100px; }
+
+    /* ── Dash header ── */
+    .dash-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 40px; flex-wrap: wrap; }
+    .dash-title { font-size: 2rem; font-weight: 700; letter-spacing: -0.8px; margin-bottom: 6px; }
+    .dash-title span { color: var(--accent); }
+    .dash-sub { font-size: 13px; color: var(--text-secondary); line-height: 1.65; max-width: 580px; }
+    .dash-meta { font-size: 11px; color: var(--text-muted); margin-top: 8px; display: flex; align-items: center; gap: 6px; }
+    .dash-meta::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--success); box-shadow: 0 0 6px var(--success); display: inline-block; }
+    .dash-actions { display: flex; gap: 8px; flex-shrink: 0; margin-top: 4px; }
+    .btn { padding: 9px 18px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; font-family: inherit; transition: all 0.15s; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
+    .btn-primary { background: var(--accent); color: #09090E; font-weight: 700; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-ghost { background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary); }
+    .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* ── Scorecard ── */
+    .scorecard {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; background: var(--surface); margin-bottom: 48px;
+    }
+    .sc {
+      padding: 24px; border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 4px;
+      position: relative; overflow: hidden; transition: background 0.2s;
+    }
+    .sc:last-child { border-right: none; }
+    .sc:hover { background: var(--surface-light); }
+    .sc::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--sc-c, var(--border)); }
+    .sc::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none;
+      background: radial-gradient(ellipse at top, color-mix(in srgb, var(--sc-c, transparent) 6%, transparent) 0%, transparent 55%);
+    }
+    .sc-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); }
+    .sc-val { font-size: 1.55rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; letter-spacing: -1px; color: var(--sc-c, var(--text)); }
+    .sc-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* ── Tabs ── */
+    .tabs-wrap { margin-bottom: 40px; }
+    .tabs {
+      display: flex; gap: 4px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 13px; padding: 5px;
+    }
+    .tab-btn {
+      flex: 1; min-width: 0; padding: 9px 10px; border: none;
+      background: transparent; color: var(--text-muted);
+      font-family: inherit; cursor: pointer; border-radius: 9px;
+      transition: all 0.2s; display: flex; flex-direction: row;
+      align-items: center; justify-content: center; gap: 6px;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface-light); }
+    .tab-btn.active {
+      background: var(--surface-light); color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+      border-bottom: 2px solid var(--tc, var(--primary));
+    }
+    .tab-label { font-size: 12px; font-weight: 600; }
+    .tab-badge {
+      font-size: 10px; padding: 2px 7px; border-radius: 8px;
+      font-weight: 700; background: rgba(0,0,0,0.2); color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .tab-btn.active .tab-badge {
+      background: color-mix(in srgb, var(--tc, var(--primary)) 18%, transparent);
+      color: var(--tc, var(--primary));
+    }
+
+    /* ── Tab panels ── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── KR header ── */
+    .kr-header {
+      display: flex; align-items: center; gap: 16px;
+      padding: 20px 24px; margin-bottom: 28px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; position: relative; overflow: hidden;
+    }
+    .kr-header::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--krc, var(--primary)); }
+    .kr-badge-big {
+      width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 11px; font-family: 'JetBrains Mono', monospace;
+    }
+    .kr-info { flex: 1; }
+    .kr-info-title { font-weight: 700; font-size: 16px; margin-bottom: 3px; }
+    .kr-info-desc { font-size: 13px; color: var(--text-secondary); }
+    .kr-info-stats { display: flex; gap: 16px; margin-top: 10px; }
+    .kr-stat { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+    .kr-stat strong { font-family: 'JetBrains Mono', monospace; color: var(--text); }
+
+    /* ── KPI grid ── */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 20px; }
+
+    /* ── KPI card ── */
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+    .kpi-card.goal-met { border-color: rgba(52,211,153,0.28); }
+    .kpi-card.goal-miss { border-color: rgba(248,113,113,0.22); }
+
+    .kpi-card-top {
+      padding: 22px 22px 18px; border-bottom: 1px solid var(--border);
+      display: flex; gap: 16px; align-items: flex-start;
+    }
+    .kpi-val-block { flex-shrink: 0; text-align: right; }
+    .kpi-val { font-size: 2rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; letter-spacing: -1.5px; line-height: 1; }
+    .kpi-goal-lbl { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+    .kpi-info { flex: 1; min-width: 0; }
+    .kpi-name { font-weight: 700; font-size: 14px; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .kpi-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+    .kpi-tags { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+    .kpi-badge { font-size: 10px; padding: 3px 9px; border-radius: 8px; font-weight: 700; }
+    .kpi-badge-met { background: rgba(52,211,153,0.12); color: var(--success); border: 1px solid rgba(52,211,153,0.2); }
+    .kpi-badge-miss { background: rgba(248,113,113,0.12); color: var(--error); border: 1px solid rgba(248,113,113,0.2); }
+    .kpi-badge-nodata { background: rgba(110,106,138,0.12); color: var(--text-muted); }
+    .clause-pill {
+      font-size: 10px; padding: 2px 7px; border-radius: 5px; font-weight: 700;
+      font-family: 'JetBrains Mono', monospace; border: 1px solid;
+    }
+    .formula-pill {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      color: var(--text-muted); padding: 3px 8px;
+      background: var(--surface-light); border-radius: 5px;
+      border: 1px solid var(--border); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; max-width: 200px;
+      display: none;
+    }
+    .kpi-card:hover .formula-pill { display: inline-block; }
+
+    /* ── Chart ── */
+    .kpi-chart-area { padding: 4px 18px 18px; flex: 1; }
+    .chart-wrap { height: 185px; position: relative; }
+
+    /* ── No data / error ── */
+    .kpi-empty {
+      margin: 14px; padding: 20px; border-radius: 10px; text-align: center;
+      background: rgba(248,113,113,0.04); border: 1px dashed rgba(248,113,113,0.18);
+      color: var(--text-muted); font-size: 13px;
+    }
+    .kpi-empty a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .kpi-warn { margin: 0 14px 8px; padding: 8px 12px; border-radius: 7px; background: rgba(251,191,36,0.07); border: 1px solid rgba(251,191,36,0.18); font-size: 11px; color: var(--warning); }
+
+    /* ── SLA reference ── */
+    .sla-ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-top: 28px; }
+    .sla-ref-card { background: var(--surface); border: 1px solid rgba(34,211,238,0.18); border-radius: 14px; padding: 20px; position: relative; overflow: hidden; }
+    .sla-ref-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--sla), rgba(79,142,247,0.3)); }
+    .sla-ref-id { font-size: 11px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--sla); background: rgba(34,211,238,0.08); padding: 3px 8px; border-radius: 5px; display: inline-block; margin-bottom: 10px; }
+    .sla-ref-title { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+    .sla-ref-clause { font-size: 10px; color: var(--sla); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 10px; }
+    .sla-ref-body { font-size: 12px; color: var(--text-secondary); line-height: 1.65; }
+    .sla-ref-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+    .sla-tag { font-size: 10px; padding: 2px 8px; border-radius: 6px; background: rgba(34,211,238,0.08); color: var(--sla); border: 1px solid rgba(34,211,238,0.22); font-weight: 600; }
+
+    .sla-times-table { margin-top: 20px; background: var(--surface); border: 1px solid rgba(34,211,238,0.18); border-radius: 14px; overflow: hidden; }
+    .sla-times-header { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+    .sla-pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--sla); box-shadow: 0 0 8px var(--sla); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.25;} }
+    .sla-times-row { display: grid; grid-template-columns: repeat(5, 1fr); }
+    .sla-time-cell { padding: 18px 14px; border-right: 1px solid var(--border); text-align: center; }
+    .sla-time-cell:last-child { border-right: none; }
+    .sla-time-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .sla-time-val { font-size: 1.4rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+    .sla-time-unit { font-size: 10px; color: var(--text-muted); margin-top: 3px; }
+
+    /* ── Empty state global ── */
+    .global-empty { text-align: center; padding: 80px 20px; }
+    .global-empty-icon { font-size: 48px; margin-bottom: 20px; opacity: 0.35; }
+    .global-empty h3 { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+    .global-empty p { font-size: 14px; color: var(--text-secondary); margin-bottom: 36px; }
+    .empty-steps { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 36px; }
+    .empty-step { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 18px; width: 160px; }
+    .empty-step-num { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #09090E; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-family: 'JetBrains Mono', monospace; }
+    .empty-step-label { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+    .empty-arrow { font-size: 18px; color: var(--border); }
+
+    /* ── Footer ── */
+    footer { position: relative; z-index: 1; border-top: 1px solid var(--border); padding: 28px 48px; }
+    .footer-inner { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    .footer-brand { display: flex; align-items: center; gap: 10px; }
+    .footer-logo { width: 28px; height: 28px; object-fit: contain; }
+    .footer-name { font-weight: 700; font-size: 13px; color: var(--accent); }
+    .footer-tagline { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+    .footer-nav { display: flex; gap: 20px; }
+    .footer-link { font-size: 13px; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+    .footer-link:hover { color: var(--text); }
+    .footer-copy { font-size: 12px; color: var(--text-muted); }
+
+    @media(max-width:900px) {
+      .page { padding: 20px 20px 80px; }
+      nav { padding: 0 20px; }
+      .nav-links .nav-link { display: none; }
+      .scorecard { grid-template-columns: repeat(3,1fr); }
+      .scorecard .sc:nth-child(3) { border-right: none; }
+      .scorecard .sc:nth-child(4), .scorecard .sc:nth-child(5) { border-top: 1px solid var(--border); }
+      .tabs { flex-wrap: wrap; }
+      .tab-btn { flex: none; min-width: calc(50% - 4px); }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .sla-times-row { grid-template-columns: repeat(3,1fr); }
+      footer { padding: 24px 20px; }
+      .footer-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img class="nav-logo-img" src="assets/orpel-logo.svg" alt="ORPEL"/>
+    <span class="nav-logo-text">ORPEL</span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">Inicio</a>
+    <a class="nav-link" href="upload.html">Carga de Datos</a>
+    <a class="nav-link active" href="dashboard.html">Dashboard</a>
+    <button class="refresh-btn" onclick="renderDashboard()">↺ Actualizar</button>
+    <a class="nav-cta" href="upload.html">+ Cargar datos</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="dash-head">
+    <div>
+      <h1 class="dash-title">Dashboard <span>OKR</span></h1>
+      <p class="dash-sub" id="obj-text"></p>
+      <p class="dash-meta" id="dash-meta"></p>
+    </div>
+    <div class="dash-actions">
+      <button class="btn btn-ghost" onclick="loadExampleAndRefresh()">⟳ Datos de ejemplo</button>
+    </div>
+  </div>
+
+  <div id="dashboard-content">
+    <div style="text-align:center;padding:60px;color:var(--text-muted);">Cargando configuración…</div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img class="footer-logo" src="assets/orpel-logo.svg" alt="ORPEL"/>
+      <div>
+        <div class="footer-name">ORPEL</div>
+        <div class="footer-tagline">Desarrollo y Consultoría Tecnológica</div>
+      </div>
+    </div>
+    <div class="footer-nav">
+      <a class="footer-link" href="index.html">Inicio</a>
+      <a class="footer-link" href="upload.html">Carga de Datos</a>
+      <a class="footer-link" href="dashboard.html">Dashboard</a>
+    </div>
+    <div class="footer-copy">Sistema OKR Portable · Q1 2026</div>
+  </div>
+</footer>
+
+<script src="scripts/dataManager.js"></script>
+<script src="scripts/kpiEngine.js"></script>
+<script src="scripts/charts.js"></script>
+<script src="scripts/tutorial.js"></script>
+<script>
+  let CONFIG, SCHEMA;
+  const KR_COLORS = ['#4F8EF7','#34D399','#FB923C','#A78BFA','#22D3EE'];
+  const KR_ICONS  = ['KR1','KR2','KR3','KR4','SLA'];
+  let activeTab = 0;
+
+  // ── helpers ─────────────────────────────────────────────────────────────
+  function goalMet(kpi, value) {
+    if (!kpi || value === null || kpi.goal === null) return null;
+    return kpi.goalInverted ? value <= kpi.goal : value >= kpi.goal;
+  }
+  function badgeHtml(met, nodata) {
+    if (nodata) return '<span class="kpi-badge kpi-badge-nodata">Sin datos</span>';
+    if (met === true)  return '<span class="kpi-badge kpi-badge-met">✓ Meta</span>';
+    if (met === false) return '<span class="kpi-badge kpi-badge-miss">↓ Bajo meta</span>';
+    return '';
+  }
+  function valueColor(met, color) {
+    if (met === true)  return 'var(--success)';
+    if (met === false) return 'var(--error)';
+    return color;
+  }
+
+  // ── Tabs ─────────────────────────────────────────────────────────────────
+  function switchTab(idx) {
+    activeTab = idx;
+    document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+    if (CONFIG) renderChartsForTab(idx);
+  }
+
+  function renderChartsForTab(tabIdx) {
+    if (tabIdx >= CONFIG.krs.length) return;
+    CONFIG.krs[tabIdx].kpis.forEach(kpiId => {
+      const kpi = CONFIG.kpis[kpiId];
+      const rows = DataManager.getTable(kpi.table);
+      const c = KPIEngine.computeKPI(kpi, rows);
+      if (c.ok && c.points.length > 0) {
+        const el = document.getElementById('chart-' + kpiId);
+        if (el) Charts.render('chart-' + kpiId, kpi.chartType, c.points, kpi.name, CONFIG);
+      }
+    });
+  }
+
+  // ── Main render ──────────────────────────────────────────────────────────
+  function renderDashboard() {
+    if (!CONFIG) return;
+    const allIds = Object.keys(CONFIG.kpis);
+    const container = document.getElementById('dashboard-content');
+
+    const hasData = allIds.some(id => DataManager.getTable(CONFIG.kpis[id].table).length > 0);
+    if (!hasData) {
+      container.innerHTML = `
+        <div class="global-empty">
+          <div class="global-empty-icon">◎</div>
+          <h3>No hay datos cargados aún</h3>
+          <p>Sigue estos pasos para ver todos los KPIs en acción.</p>
+          <div class="empty-steps">
+            <div class="empty-step">
+              <div class="empty-step-num">1</div>
+              <div class="empty-step-label">Carga datos CSV o manualmente por cada KPI</div>
+            </div>
+            <div class="empty-arrow">→</div>
+            <div class="empty-step">
+              <div class="empty-step-num">2</div>
+              <div class="empty-step-label">El motor calcula cada indicador automáticamente</div>
+            </div>
+            <div class="empty-arrow">→</div>
+            <div class="empty-step">
+              <div class="empty-step-num">3</div>
+              <div class="empty-step-label">Visualiza métricas, gráficas y estado de metas</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="loadExampleAndRefresh()">⟳ Cargar datos de ejemplo</button>
+            <a class="btn btn-ghost" href="upload.html">+ Ir a Carga de Datos</a>
+          </div>
+        </div>`;
+      return;
+    }
+
+    // compute
+    const computed = {};
+    allIds.forEach(id => {
+      const kpi = CONFIG.kpis[id];
+      const rows = DataManager.getTable(kpi.table);
+      const c = KPIEngine.computeKPI(kpi, rows);
+      const value = c.ok ? c.latest : null;
+      const met = goalMet(kpi, value);
+      computed[id] = { ...c, value, met, rows };
+    });
+
+    // scorecard
+    const metCount  = allIds.filter(id => computed[id].met === true).length;
+    const missCount = allIds.filter(id => computed[id].met === false).length;
+    const ndCount   = allIds.filter(id => !computed[id].ok).length;
+    const pct = Math.round((metCount / (allIds.length - ndCount || 1)) * 100);
+    const slaIds = allIds.filter(id => CONFIG.kpis[id].slaClause);
+    const slaOk = slaIds.filter(id => computed[id].met === true && computed[id].ok).length;
+    const slaMeas = slaIds.filter(id => computed[id].ok).length;
+
+    const scColor = pct >= 70 ? 'var(--success)' : pct >= 50 ? 'var(--warning)' : 'var(--error)';
+
+    let strip = `<div class="scorecard">
+      <div class="sc" style="--sc-c:${scColor};">
+        <div class="sc-label">Salud general</div>
+        <div class="sc-val">${pct}%</div>
+        <div class="sc-sub">KPIs en meta</div>
+      </div>
+      <div class="sc" style="--sc-c:var(--success);">
+        <div class="sc-label">Metas cumplidas</div>
+        <div class="sc-val">${metCount}</div>
+        <div class="sc-sub">de ${allIds.length - ndCount} medidos</div>
+      </div>
+      <div class="sc" style="--sc-c:var(--error);">
+        <div class="sc-label">Bajo meta</div>
+        <div class="sc-val">${missCount}</div>
+        <div class="sc-sub">requieren atención</div>
+      </div>
+      <div class="sc" style="--sc-c:var(--accent);">
+        <div class="sc-label">KRs activos</div>
+        <div class="sc-val">${CONFIG.krs.length}</div>
+        <div class="sc-sub">${allIds.length} indicadores</div>
+      </div>
+      <div class="sc" style="--sc-c:var(--sla);">
+        <div class="sc-label">SLA</div>
+        <div class="sc-val">${slaOk}/${slaMeas}</div>
+        <div class="sc-sub">cláusulas OK</div>
+      </div>
+    </div>`;
+
+    // tabs
+    let tabs = `<div class="tabs-wrap"><div class="tabs">`;
+    CONFIG.krs.forEach((kr, i) => {
+      const color = KR_COLORS[i % KR_COLORS.length];
+      const krMet   = kr.kpis.filter(id => computed[id].met === true).length;
+      const krTotal = kr.kpis.filter(id => computed[id].ok).length;
+      const shortName = kr.name.replace(/KR \d+ – /,'');
+      tabs += `<button class="tab-btn ${activeTab===i?'active':''}" style="--tc:${color};" onclick="switchTab(${i})">
+        <span class="tab-label" style="${activeTab===i?'color:'+color:''}">${shortName}</span>
+        <span class="tab-badge">${krMet}/${krTotal}</span>
+      </button>`;
+    });
+    tabs += `</div></div>`;
+
+    // KR panels
+    let panels = '';
+    CONFIG.krs.forEach((kr, krIdx) => {
+      const color = KR_COLORS[krIdx % KR_COLORS.length];
+      const isSLA = kr.id === 'kr5';
+      const metInKr  = kr.kpis.filter(id => computed[id].met === true).length;
+      const missInKr = kr.kpis.filter(id => computed[id].met === false).length;
+      const okInKr   = kr.kpis.filter(id => computed[id].ok).length;
+
+      panels += `<div class="tab-panel ${activeTab===krIdx?'active':''}" id="panel-${krIdx}">`;
+      panels += `<div class="kr-header" style="--krc:${color};">
+        <div class="kr-badge-big" style="background:${color}18;color:${color};">${KR_ICONS[krIdx]}</div>
+        <div class="kr-info">
+          <div class="kr-info-title" style="color:${color};">${kr.name}</div>
+          <div class="kr-info-desc">${kr.description}</div>
+          <div class="kr-info-stats">
+            <div class="kr-stat">✓ Meta: <strong style="color:var(--success);">${metInKr}</strong></div>
+            <div class="kr-stat">↓ Bajo: <strong style="color:var(--error);">${missInKr}</strong></div>
+            <div class="kr-stat">Medidos: <strong>${okInKr}</strong></div>
+          </div>
+        </div>
+      </div>`;
+
+      panels += `<div class="kpi-grid">`;
+      kr.kpis.forEach(kpiId => {
+        const kpi = CONFIG.kpis[kpiId];
+        const c = computed[kpiId];
+        const nodata = !c.ok;
+        const met = c.met;
+        const formatted = c.ok ? KPIEngine.formatValue(c.value, kpi.unit) : '—';
+        const cardClass = nodata ? '' : met === true ? 'goal-met' : met === false ? 'goal-miss' : '';
+        const vc = valueColor(met, color);
+        const clauseHtml = kpi.slaClause
+          ? `<span class="clause-pill" style="color:${color};border-color:${color}40;background:${color}0D;">${kpi.slaClause}</span>`
+          : '';
+
+        panels += `<div class="kpi-card ${cardClass}">
+          <div class="kpi-card-top">
+            <div class="kpi-info">
+              <div class="kpi-name">${kpi.name} ${clauseHtml}</div>
+              <div class="kpi-desc">${kpi.description}</div>
+              <div class="kpi-tags">
+                ${badgeHtml(met, nodata)}
+                <span class="formula-pill" title="${kpi.formula}">${kpi.formula}</span>
+              </div>
+            </div>
+            <div class="kpi-val-block">
+              <div class="kpi-val" style="color:${vc};">${formatted}</div>
+              <div class="kpi-goal-lbl">${kpi.goalLabel || ''}</div>
+            </div>
+          </div>`;
+
+        if (nodata) {
+          panels += `<div class="kpi-empty">Sin datos suficientes para calcular.<br/><a href="upload.html">→ Cargar datos</a></div>`;
+        } else {
+          if (c.errors && c.errors.length) {
+            panels += `<div class="kpi-warn">⚠ ${c.errors.join(' | ')}</div>`;
+          }
+          panels += `<div class="kpi-chart-area"><div class="chart-wrap"><canvas id="chart-${kpiId}"></canvas></div></div>`;
+        }
+        panels += `</div>`;
+      });
+      panels += `</div>`;
+
+      if (isSLA) {
+        panels += `
+        <div style="margin-top:40px;">
+          <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--sla);margin-bottom:16px;display:flex;align-items:center;gap:10px;">
+            Cláusulas SLA — Referencia contractual
+            <span style="flex:1;height:1px;background:rgba(34,211,238,0.2);display:block;"></span>
+          </div>
+          <div class="sla-ref-grid">
+            <div class="sla-ref-card">
+              <div class="sla-ref-id">COM</div>
+              <div class="sla-ref-title">Comunicación</div>
+              <div class="sla-ref-clause">Cláusula 1.1</div>
+              <div class="sla-ref-body">Respuesta a solicitudes e incidencias en <strong style="color:var(--sla);">≤ 24 horas hábiles</strong>. Canales oficiales: sistema de tickets, correo y reuniones agendadas.</div>
+              <div class="sla-ref-tags"><span class="sla-tag">Meta ≥ 90%</span><span class="sla-tag">KPI activo</span></div>
+            </div>
+            <div class="sla-ref-card">
+              <div class="sla-ref-id">ENT</div>
+              <div class="sla-ref-title">Entrega de Proyectos</div>
+              <div class="sla-ref-clause">Cláusula 1.2</div>
+              <div class="sla-ref-body">Hitos calendarizados en SOW con <strong style="color:var(--sla);">≥ 95% en fecha acordada</strong>. Cambios vía Change Request (CR) con impacto aprobado.</div>
+              <div class="sla-ref-tags"><span class="sla-tag">Meta ≥ 95%</span><span class="sla-tag">CR requerido</span><span class="sla-tag">KPI activo</span></div>
+            </div>
+            <div class="sla-ref-card">
+              <div class="sla-ref-id">CAL</div>
+              <div class="sla-ref-title">Garantía de Calidad</div>
+              <div class="sla-ref-clause">Cláusula 2.1</div>
+              <div class="sla-ref-body">Software conforme a especificaciones. <strong style="color:var(--sla);">≤ 2 defectos mayores por entrega</strong>. Garantía de 90 días sin costo adicional.</div>
+              <div class="sla-ref-tags"><span class="sla-tag">≤ 2 def/ent</span><span class="sla-tag">Garantía 90d</span><span class="sla-tag">KPI activo</span></div>
+            </div>
+            <div class="sla-ref-card">
+              <div class="sla-ref-id">SOP</div>
+              <div class="sla-ref-title">Soporte Técnico</div>
+              <div class="sla-ref-clause">Cláusula 2.2</div>
+              <div class="sla-ref-body">Soporte <strong style="color:var(--sla);">Lun–Vie 9:00–18:00 CST</strong>. 1ª respuesta ≤ 8h. Críticos ≤ 4h. Errores menores ≤ 3 días hábiles.</div>
+              <div class="sla-ref-tags"><span class="sla-tag">Meta ≥ 90%</span><span class="sla-tag">Crítico ≤4h</span><span class="sla-tag">KPI activo</span></div>
+            </div>
+          </div>
+          <div class="sla-times-table">
+            <div class="sla-times-header">
+              <div class="sla-pulse"></div>
+              <span style="font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-muted);">Tiempos de respuesta garantizados</span>
+            </div>
+            <div class="sla-times-row">
+              <div class="sla-time-cell"><div class="sla-time-label">Solicitud general</div><div class="sla-time-val" style="color:var(--sla);">24h</div><div class="sla-time-unit">hábiles</div></div>
+              <div class="sla-time-cell"><div class="sla-time-label">Soporte 1ª resp.</div><div class="sla-time-val" style="color:var(--sla);">8h</div><div class="sla-time-unit">hábiles</div></div>
+              <div class="sla-time-cell"><div class="sla-time-label">Incidencia crítica</div><div class="sla-time-val" style="color:var(--error);">4h</div><div class="sla-time-unit">hábiles</div></div>
+              <div class="sla-time-cell"><div class="sla-time-label">Errores menores</div><div class="sla-time-val" style="color:var(--warning);">3d</div><div class="sla-time-unit">hábiles</div></div>
+              <div class="sla-time-cell"><div class="sla-time-label">Garantía defectos</div><div class="sla-time-val" style="color:var(--warning);">90d</div><div class="sla-time-unit">post-entrega</div></div>
+            </div>
+          </div>
+        </div>`;
+      }
+      panels += `</div>`;
+    });
+
+    container.innerHTML = strip + tabs + panels;
+    renderChartsForTab(activeTab);
+  }
+
+  // ── init ─────────────────────────────────────────────────────────────────
+  async function init() {
+    try {
+      const [cfgRes, schemaRes] = await Promise.all([fetch('config.json'), fetch('data_schema.json')]);
+      CONFIG = await cfgRes.json();
+      SCHEMA = await schemaRes.json();
+      document.getElementById('obj-text').textContent = CONFIG.business.objective;
+      document.getElementById('dash-meta').textContent =
+        'ORPEL · ' + CONFIG.krs.length + ' KRs · ' + Object.keys(CONFIG.kpis).length + ' KPIs · ' +
+        new Date().toLocaleDateString('es-MX', {day:'2-digit',month:'long',year:'numeric'});
+
+      const DATA_VERSION = 'v2.1';
+      if (localStorage.getItem('orpel_data_version') !== DATA_VERSION) {
+        Object.keys(SCHEMA.tables).forEach(t => localStorage.removeItem('orpel_' + t));
+        loadExampleAndRefresh();
+        localStorage.setItem('orpel_data_version', DATA_VERSION);
+      } else {
+        renderDashboard();
+      }
+    } catch(e) {
+      document.getElementById('dashboard-content').innerHTML = `
+        <div class="global-empty">
+          <div class="global-empty-icon">⚠️</div>
+          <h3>Error de configuración</h3>
+          <p>Asegúrate de abrir el dashboard desde un servidor local.<br/>No puedes abrirlo directamente como archivo file://.</p>
+        </div>`;
+    }
+  }
+
+  // ── example data ─────────────────────────────────────────────────────────
+  function loadExampleAndRefresh() {
+    const EXAMPLE_DATA = {
+      clientes_trimestre: [
+        {clientes_nuevos:4,clientes_totales:22,fecha:'2026-01-15',industria:'Tecnología'},
+        {clientes_nuevos:6,clientes_totales:27,fecha:'2026-02-15',industria:'Retail'},
+        {clientes_nuevos:5,clientes_totales:29,fecha:'2026-03-15',industria:'Salud'}
+      ],
+      movimiento_clientes: [
+        {clientes_nuevos:4,clientes_perdidos:2,fecha:'2026-01-15',motivo_baja:'Precio'},
+        {clientes_nuevos:6,clientes_perdidos:3,fecha:'2026-02-15',motivo_baja:'Competencia'},
+        {clientes_nuevos:5,clientes_perdidos:2,fecha:'2026-03-15',motivo_baja:'Presupuesto'}
+      ],
+      pipeline_ventas: [
+        {monto_pipeline:58000,prob_cierre:0.60,fecha:'2026-01-20',etapa:'Propuesta',cliente:'Cliente A'},
+        {monto_pipeline:92000,prob_cierre:0.45,fecha:'2026-02-10',etapa:'Negociación',cliente:'Cliente B'},
+        {monto_pipeline:44000,prob_cierre:0.75,fecha:'2026-03-05',etapa:'Cierre',cliente:'Cliente C'}
+      ],
+      oportunidades: [
+        {oportunidades_ganadas:3,oportunidades_totales:12,fecha:'2026-01-31'},
+        {oportunidades_ganadas:4,oportunidades_totales:15,fecha:'2026-02-28'},
+        {oportunidades_ganadas:4,oportunidades_totales:14,fecha:'2026-03-31'}
+      ],
+      entregables_proyecto: [
+        {entregables_completados:18,entregables_planificados:22,fecha:'2026-01-31',proyecto:'App Móvil ORPEL'},
+        {entregables_completados:20,entregables_planificados:23,fecha:'2026-02-28',proyecto:'Portal Web Cliente'},
+        {entregables_completados:19,entregables_planificados:20,fecha:'2026-03-31',proyecto:'Consultoría UX'}
+      ],
+      entregas: [
+        {entregas_a_tiempo:15,entregas_totales:20,fecha:'2026-01-31',equipo:'Frontend'},
+        {entregas_a_tiempo:16,entregas_totales:21,fecha:'2026-02-28',equipo:'Backend'},
+        {entregas_a_tiempo:15,entregas_totales:18,fecha:'2026-03-31',equipo:'Full Stack'}
+      ],
+      calidad_entregas: [
+        {entregas_sin_retrabajo:14,entregas_totales:18,fecha:'2026-01-31',severidad:'Media'},
+        {entregas_sin_retrabajo:16,entregas_totales:20,fecha:'2026-02-28',severidad:'Baja'},
+        {entregas_sin_retrabajo:15,entregas_totales:18,fecha:'2026-03-31',severidad:'Media'}
+      ],
+      encuestas_clientes: [
+        {suma_calificaciones:21,num_respuestas:5,fecha:'2026-01-31',proyecto:'App Móvil ORPEL'},
+        {suma_calificaciones:18,num_respuestas:4,fecha:'2026-02-28',proyecto:'Portal Web Cliente'},
+        {suma_calificaciones:23,num_respuestas:5,fecha:'2026-03-31',proyecto:'Consultoría UX'}
+      ],
+      sla_comunicacion: [
+        {tickets_respondidos_24h:27,tickets_totales:32,fecha:'2026-01-31',canal:'Portal/Correo'},
+        {tickets_respondidos_24h:33,tickets_totales:37,fecha:'2026-02-28',canal:'Portal/Correo'},
+        {tickets_respondidos_24h:30,tickets_totales:33,fecha:'2026-03-31',canal:'Portal/Correo'}
+      ],
+      sla_hitos: [
+        {hitos_a_tiempo:8,hitos_totales:10,fecha:'2026-01-31',proyecto:'App Móvil ORPEL'},
+        {hitos_a_tiempo:9,hitos_totales:12,fecha:'2026-02-28',proyecto:'Portal Web Cliente'},
+        {hitos_a_tiempo:8,hitos_totales:10,fecha:'2026-03-31',proyecto:'Consultoría UX'}
+      ],
+      sla_defectos: [
+        {defectos_mayores:2,entregas_revisadas:10,fecha:'2026-01-31',proyecto:'App Móvil ORPEL'},
+        {defectos_mayores:1,entregas_revisadas:11,fecha:'2026-02-28',proyecto:'Portal Web Cliente'},
+        {defectos_mayores:2,entregas_revisadas:9,fecha:'2026-03-31',proyecto:'Consultoría UX'}
+      ],
+      sla_soporte: [
+        {incidencias_resueltas_plazo:11,incidencias_totales:13,fecha:'2026-01-31',tipo:'Errores menores'},
+        {incidencias_resueltas_plazo:13,incidencias_totales:14,fecha:'2026-02-28',tipo:'Errores menores'},
+        {incidencias_resueltas_plazo:10,incidencias_totales:12,fecha:'2026-03-31',tipo:'Correcciones'}
+      ]
+    };
+    Object.entries(EXAMPLE_DATA).forEach(([t, rows]) => DataManager.saveTable(t, rows));
+    renderDashboard();
+    if (typeof Tutorial !== 'undefined') Tutorial.showToast('Datos de ejemplo cargados.', 'success');
+  }
+
+  init();
+</script>
+</body>
+</html>

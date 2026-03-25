@@ -1,0 +1,112 @@
+{
+  "tables": {
+    "clientes_trimestre": {
+      "kpi": "kpi_nuevos_clientes",
+      "columns": [
+        { "name": "clientes_nuevos", "type": "number", "label": "Clientes Nuevos", "required": true },
+        { "name": "clientes_totales", "type": "number", "label": "Clientes Totales", "required": true },
+        { "name": "fecha", "type": "date", "label": "Fecha", "required": true },
+        { "name": "industria", "type": "string", "label": "Industria", "required": false }
+      ]
+    },
+    "movimiento_clientes": {
+      "kpi": "kpi_incremento_neto",
+      "columns": [
+        { "name": "clientes_nuevos", "type": "number", "label": "Clientes Nuevos", "required": true },
+        { "name": "clientes_perdidos", "type": "number", "label": "Clientes Perdidos", "required": true },
+        { "name": "fecha", "type": "date", "label": "Fecha", "required": true },
+        { "name": "motivo_baja", "type": "string", "label": "Motivo de Baja", "required": false }
+      ]
+    },
+    "pipeline_ventas": {
+      "kpi": "kpi_pipeline",
+      "columns": [
+        { "name": "monto_pipeline", "type": "number", "label": "Monto Pipeline ($)", "required": true },
+        { "name": "prob_cierre", "type": "number", "label": "Probabilidad de Cierre (0-1)", "required": true },
+        { "name": "fecha", "type": "date", "label": "Fecha", "required": true },
+        { "name": "etapa", "type": "string", "label": "Etapa", "required": false },
+        { "name": "cliente", "type": "string", "label": "Cliente", "required": false }
+      ]
+    },
+    "oportunidades": {
+      "kpi": "kpi_tasa_cierre",
+      "columns": [
+        { "name": "oportunidades_ganadas", "type": "number", "label": "Oportunidades Ganadas", "required": true },
+        { "name": "oportunidades_totales", "type": "number", "label": "Oportunidades Totales", "required": true },
+        { "name": "fecha", "type": "date", "label": "Fecha", "required": true }
+      ]
+    },
+    "entregables_proyecto": {
+      "kpi": "kpi_entregables",
+      "columns": [
+        { "name": "entregables_completados", "type": "number", "label": "Entregables Completados", "required": true },
+        { "name": "entregables_planificados", "type": "number", "label": "Entregables Planificados", "required": true },
+        { "name": "fecha", "type": "date", "label": "Fecha", "required": true },
+        { "name": "proyecto", "type": "string", "label": "Proyecto", "required": false }
+      ]
+    },
+    "entregas": {
+      "kpi": "kpi_otd",
+      "columns": [
+        { "name": "entregas_a_tiempo", "type": "number", "label": "Entregas a Tiempo", "required": true },
+        { "name": "entregas_totales", "type": "number", "label": "Entregas Totales", "required": true },
+        { "name": "fecha", "type": "date", "label": "Fecha", "required": true },
+        { "name": "equipo", "type": "string", "label": "Equipo", "required": false }
+      ]
+    },
+    "calidad_entregas": {
+      "kpi": "kpi_ftr",
+      "columns": [
+        { "name": "entregas_sin_retrabajo", "type": "number", "label": "Entregas sin Retrabajo", "required": true },
+        { "name": "entregas_totales", "type": "number", "label": "Entregas Totales", "required": true },
+        { "name": "fecha", "type": "date", "label": "Fecha", "required": true },
+        { "name": "severidad", "type": "string", "label": "Severidad", "required": false }
+      ]
+    },
+    "encuestas_clientes": {
+      "kpi": "kpi_csat",
+      "columns": [
+        { "name": "suma_calificaciones", "type": "number", "label": "Suma de Calificaciones", "required": true },
+        { "name": "num_respuestas", "type": "number", "label": "Número de Respuestas", "required": true },
+        { "name": "fecha", "type": "date", "label": "Fecha", "required": true },
+        { "name": "proyecto", "type": "string", "label": "Proyecto", "required": false }
+      ]
+    },
+    "sla_comunicacion": {
+      "kpi": "kpi_sla_comunicacion",
+      "columns": [
+        { "name": "tickets_respondidos_24h", "type": "number", "label": "Tickets respondidos ≤24h", "required": true },
+        { "name": "tickets_totales", "type": "number", "label": "Tickets Totales", "required": true },
+        { "name": "fecha", "type": "date", "label": "Fecha", "required": true },
+        { "name": "canal", "type": "string", "label": "Canal", "required": false }
+      ]
+    },
+    "sla_hitos": {
+      "kpi": "kpi_sla_hitos",
+      "columns": [
+        { "name": "hitos_a_tiempo", "type": "number", "label": "Hitos a Tiempo", "required": true },
+        { "name": "hitos_totales", "type": "number", "label": "Hitos Totales", "required": true },
+        { "name": "fecha", "type": "date", "label": "Fecha", "required": true },
+        { "name": "proyecto", "type": "string", "label": "Proyecto", "required": false }
+      ]
+    },
+    "sla_defectos": {
+      "kpi": "kpi_sla_defectos",
+      "columns": [
+        { "name": "defectos_mayores", "type": "number", "label": "Defectos Mayores", "required": true },
+        { "name": "entregas_revisadas", "type": "number", "label": "Entregas Revisadas", "required": true },
+        { "name": "fecha", "type": "date", "label": "Fecha", "required": true },
+        { "name": "proyecto", "type": "string", "label": "Proyecto", "required": false }
+      ]
+    },
+    "sla_soporte": {
+      "kpi": "kpi_sla_soporte",
+      "columns": [
+        { "name": "incidencias_resueltas_plazo", "type": "number", "label": "Incidencias Resueltas en Plazo", "required": true },
+        { "name": "incidencias_totales", "type": "number", "label": "Incidencias Totales", "required": true },
+        { "name": "fecha", "type": "date", "label": "Fecha", "required": true },
+        { "name": "tipo", "type": "string", "label": "Tipo", "required": false }
+      ]
+    }
+  }
+}
