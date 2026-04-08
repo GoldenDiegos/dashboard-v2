@@ -107,6 +107,34 @@
         { "name": "fecha", "type": "date", "label": "Fecha", "required": true },
         { "name": "tipo", "type": "string", "label": "Tipo", "required": false }
       ]
+    },
+    "encuesta_bienestar": {
+      "kpi": "kpi_ifn",
+      "columns": [
+        { "name": "suma_puntajes", "type": "number", "label": "Suma Total de Puntajes (Likert 1–5)", "required": true },
+        { "name": "total_respuestas", "type": "number", "label": "Total de Respuestas (Preguntas × Participantes)", "required": true },
+        { "name": "fecha", "type": "date", "label": "Fecha de Encuesta", "required": true },
+        { "name": "periodo", "type": "string", "label": "Período (ej. Enero 2026)", "required": false }
+      ]
+    },
+    "formacion_equipo": {
+      "kpi": "kpi_tdc",
+      "columns": [
+        { "name": "horas_completadas", "type": "number", "label": "Horas de Formación Completadas", "required": true },
+        { "name": "horas_planificadas", "type": "number", "label": "Horas Planificadas (meta: 48 h/mes)", "required": true },
+        { "name": "fecha", "type": "date", "label": "Fecha", "required": true },
+        { "name": "tipo_formacion", "type": "string", "label": "Tipo de Formación", "required": false }
+      ]
+    },
+    "retencion_compromiso": {
+      "kpi": "kpi_irc",
+      "columns": [
+        { "name": "miembros_activos", "type": "number", "label": "Miembros Activos", "required": true },
+        { "name": "total_miembros", "type": "number", "label": "Total de Miembros del Equipo", "required": true },
+        { "name": "enps", "type": "number", "label": "eNPS Interno (rango −100 a +100)", "required": true },
+        { "name": "fecha", "type": "date", "label": "Fecha", "required": true },
+        { "name": "periodo", "type": "string", "label": "Período", "required": false }
+      ]
     }
   }
 }

@@ -62,6 +62,12 @@
       "name": "KR 5 – SLA y Nivel de Servicio",
       "description": "Cumplir los Acuerdos de Nivel de Servicio en comunicación, entrega de hitos, calidad y soporte post-venta.",
       "kpis": ["kpi_sla_comunicacion", "kpi_sla_hitos", "kpi_sla_defectos", "kpi_sla_soporte"]
+    },
+    {
+      "id": "kr6",
+      "name": "KR 6 – Perspectiva de Aprendizaje",
+      "description": "Medir y fortalecer el bienestar del equipo, su desarrollo de competencias y su nivel de compromiso y retención activa.",
+      "kpis": ["kpi_ifn", "kpi_tdc", "kpi_irc"]
     }
   ],
   "kpis": {
@@ -225,6 +231,60 @@
       "goal": 90,
       "goalLabel": "≥ 90%",
       "slaClause": "Cláusula 2.2"
+    },
+    "kpi_ifn": {
+      "id": "kpi_ifn",
+      "kr": "kr6",
+      "name": "Índice de Felicidad del Nodo (IFN)",
+      "description": "Bienestar percibido del equipo mediante encuesta anónima mensual Likert 1–5 (8 preguntas por integrante).",
+      "formula": "(suma_puntajes / (total_respuestas * 5)) * 100",
+      "formulaVars": ["suma_puntajes", "total_respuestas"],
+      "chartType": "line",
+      "table": "encuesta_bienestar",
+      "unit": "%",
+      "goal": 80,
+      "goalLabel": "≥ 80%",
+      "thresholds": [
+        {"min": 80, "color": "success", "label": "Verde ≥80%"},
+        {"min": 60, "color": "warning", "label": "Amarillo 60–79%"},
+        {"min": 0,  "color": "error",   "label": "Rojo <60%"}
+      ]
+    },
+    "kpi_tdc": {
+      "id": "kpi_tdc",
+      "kr": "kr6",
+      "name": "Tasa de Desarrollo de Competencias (TDC)",
+      "description": "% de horas de formación completadas sobre las planificadas. Meta equipo: 48 h/mes (16 h × 3 integrantes).",
+      "formula": "(horas_completadas / horas_planificadas) * 100",
+      "formulaVars": ["horas_completadas", "horas_planificadas"],
+      "chartType": "line",
+      "table": "formacion_equipo",
+      "unit": "%",
+      "goal": 90,
+      "goalLabel": "≥ 90%",
+      "thresholds": [
+        {"min": 90, "color": "success", "label": "Verde ≥90%"},
+        {"min": 70, "color": "warning", "label": "Amarillo 70–89%"},
+        {"min": 0,  "color": "error",   "label": "Rojo <70%"}
+      ]
+    },
+    "kpi_irc": {
+      "id": "kpi_irc",
+      "kr": "kr6",
+      "name": "Índice de Retención y Compromiso (IRC)",
+      "description": "Combina retención activa (peso 70%) y eNPS interno normalizado (peso 30%) para medir estabilidad y compromiso del nodo.",
+      "formula": "((miembros_activos / total_miembros) * 70) + ((enps + 100) / 200 * 30)",
+      "formulaVars": ["miembros_activos", "total_miembros", "enps"],
+      "chartType": "line",
+      "table": "retencion_compromiso",
+      "unit": "%",
+      "goal": 85,
+      "goalLabel": "≥ 85%",
+      "thresholds": [
+        {"min": 85, "color": "success", "label": "Verde ≥85%"},
+        {"min": 65, "color": "warning", "label": "Amarillo 65–84%"},
+        {"min": 0,  "color": "error",   "label": "Rojo <65%"}
+      ]
     }
   }
 }

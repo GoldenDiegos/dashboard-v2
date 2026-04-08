@@ -273,6 +273,96 @@
       footer { padding: 24px 20px; }
       .footer-nav { display: none; }
     }
+
+    /* ── Perspectiva de Aprendizaje ─────────────────────────────────────── */
+    .learn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .learn-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    .learn-card:hover { transform: translateY(-3px); box-shadow: 0 16px 48px rgba(0,0,0,0.4); }
+    .learn-card.status-green  { border-color: rgba(52,211,153,0.32); }
+    .learn-card.status-yellow { border-color: rgba(251,191,36,0.30); }
+    .learn-card.status-red    { border-color: rgba(248,113,113,0.26); }
+    .learn-card-header {
+      padding: 18px 20px 14px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: flex-start; gap: 14px;
+    }
+    .learn-acronym-badge {
+      font-size: 12px; font-weight: 800; font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 1px; padding: 6px 10px; border-radius: 9px; flex-shrink: 0;
+    }
+    .learn-header-info { flex: 1; min-width: 0; }
+    .learn-kpi-name  { font-size: 13px; font-weight: 700; margin-bottom: 3px; line-height: 1.4; }
+    .learn-kpi-desc  { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+    .learn-formula {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-muted);
+      margin-top: 7px; background: var(--surface-light); padding: 4px 9px; border-radius: 5px;
+      display: inline-block; border: 1px solid var(--border);
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .learn-gauge-area { padding: 20px 28px 8px; display: flex; justify-content: center; }
+    .learn-gauge-svg  { width: 100%; max-width: 200px; }
+    .traffic-bands {
+      display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+      padding: 0 16px 14px;
+    }
+    .traffic-dot {
+      font-size: 11px; display: flex; align-items: center; gap: 5px;
+      color: var(--text-secondary);
+    }
+    .traffic-dot::before {
+      content: ''; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+      background: var(--dot-c, var(--text-muted));
+    }
+    .learn-trend-area {
+      padding: 0 16px 16px; border-top: 1px solid var(--border); margin-top: auto;
+    }
+    .learn-trend-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+      color: var(--text-muted); padding: 10px 0 8px;
+    }
+    .learn-chart-wrap { height: 90px; position: relative; }
+    .learn-no-data {
+      margin: 16px; padding: 24px; border-radius: 10px; text-align: center; flex: 1;
+      background: rgba(248,113,113,0.04); border: 1px dashed rgba(248,113,113,0.18);
+      color: var(--text-muted); font-size: 13px;
+    }
+    .learn-no-data a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .learn-summary {
+      margin-top: 32px; background: var(--surface);
+      border: 1px solid rgba(167,139,250,0.22); border-radius: 16px;
+      padding: 24px 28px; position: relative; overflow: hidden;
+    }
+    .learn-summary::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, #A78BFA 0%, #34D399 50%, #FBBF24 100%);
+    }
+    .learn-summary-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+      color: #A78BFA; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+    }
+    .learn-summary-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 20px; }
+    .learn-sum-cell {
+      text-align: center; padding: 14px 10px; background: var(--surface-light);
+      border-radius: 10px; border: 1px solid var(--border);
+    }
+    .learn-sum-acronym { font-size: 11px; font-weight: 800; font-family: 'JetBrains Mono', monospace; letter-spacing: 1px; margin-bottom: 4px; }
+    .learn-sum-val    { font-size: 1.7rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; line-height: 1; margin-bottom: 4px; }
+    .learn-sum-label  { font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-bottom: 3px; }
+    .learn-sum-status { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
+    .learn-method-note { font-size: 12px; color: var(--text-secondary); line-height: 1.75; }
+    .learn-method-pill {
+      display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      font-weight: 700; padding: 2px 7px; border-radius: 5px; letter-spacing: 0.5px;
+      background: rgba(167,139,250,0.12); color: #A78BFA;
+      border: 1px solid rgba(167,139,250,0.25); margin: 0 2px;
+    }
+    @media(max-width:900px) {
+      .learn-grid { grid-template-columns: 1fr; }
+      .learn-summary-grid { grid-template-columns: 1fr; gap: 10px; }
+    }
   </style>
 </head>
 <body>
@@ -332,8 +422,8 @@
 <script src="scripts/tutorial.js"></script>
 <script>
   let CONFIG, SCHEMA;
-  const KR_COLORS = ['#4F8EF7','#34D399','#FB923C','#A78BFA','#22D3EE'];
-  const KR_ICONS  = ['KR1','KR2','KR3','KR4','SLA'];
+  const KR_COLORS = ['#4F8EF7','#34D399','#FB923C','#A78BFA','#22D3EE','#E879F9'];
+  const KR_ICONS  = ['KR1','KR2','KR3','KR4','SLA','PA'];
   let activeTab = 0;
 
   // ── helpers ─────────────────────────────────────────────────────────────
@@ -351,6 +441,141 @@
     if (met === true)  return 'var(--success)';
     if (met === false) return 'var(--error)';
     return color;
+  }
+
+  // ── Perspectiva de Aprendizaje helpers ───────────────────────────────────
+
+  function getTrafficBand(value, thresholds) {
+    if (!thresholds || !thresholds.length || value === null || value === undefined)
+      return { color: 'var(--text-muted)', label: '—', cls: '' };
+    const sorted = [...thresholds].sort((a, b) => b.min - a.min);
+    for (const band of sorted) {
+      if (value >= band.min) {
+        if (band.color === 'success') return { color: 'var(--success)', label: 'Verde',    cls: 'status-green' };
+        if (band.color === 'warning') return { color: 'var(--warning)', label: 'Amarillo', cls: 'status-yellow' };
+        return { color: 'var(--error)', label: 'Rojo', cls: 'status-red' };
+      }
+    }
+    return { color: 'var(--error)', label: 'Rojo', cls: 'status-red' };
+  }
+
+  function buildGaugeSVG(value, thresholds) {
+    const pct = Math.min(100, Math.max(0, value || 0));
+    const r = 70, cx = 100, cy = 92;
+    let arcColor = '#F87171';
+    if (thresholds && thresholds.length) {
+      const sorted = [...thresholds].sort((a, b) => b.min - a.min);
+      for (const band of sorted) {
+        if (value >= band.min) {
+          arcColor = band.color === 'success' ? '#34D399' : band.color === 'warning' ? '#FBBF24' : '#F87171';
+          break;
+        }
+      }
+    }
+    const angleRad = Math.PI - (pct / 100) * Math.PI;
+    const ex = (cx + r * Math.cos(angleRad)).toFixed(2);
+    const ey = (cy - r * Math.sin(angleRad)).toFixed(2);
+    const largeArc = pct > 50 ? 1 : 0;
+    const bgPath  = `M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`;
+    const valPath = pct > 0 ? `M ${cx - r} ${cy} A ${r} ${r} 0 ${largeArc} 1 ${ex} ${ey}` : null;
+    const goalMin = thresholds && thresholds.length
+      ? [...thresholds].sort((a,b) => b.min - a.min)[0].min : null;
+    return `<svg viewBox="0 0 200 118" xmlns="http://www.w3.org/2000/svg">
+      <path d="${bgPath}" fill="none" stroke="#1A1A2E" stroke-width="14" stroke-linecap="round"/>
+      ${valPath ? `<path d="${valPath}" fill="none" stroke="${arcColor}" stroke-width="14" stroke-linecap="round"/>` : ''}
+      ${pct > 0 ? `<circle cx="${ex}" cy="${ey}" r="8" fill="${arcColor}"/>` : ''}
+      <text x="${cx}" y="${cy - 8}" text-anchor="middle" fill="${arcColor}" font-size="28" font-weight="700" font-family="JetBrains Mono, monospace">${value.toFixed(1)}%</text>
+      <text x="${cx}" y="${cy + 9}" text-anchor="middle" fill="#5A5A78" font-size="11" font-family="Space Grotesk, sans-serif">Meta: ${goalMin !== null ? '≥' + goalMin + '%' : '—'}</text>
+      <text x="${cx - r + 6}" y="${cy + 22}" text-anchor="start" fill="#3A3A55" font-size="10" font-family="Space Grotesk, sans-serif">0%</text>
+      <text x="${cx + r - 6}" y="${cy + 22}" text-anchor="end"  fill="#3A3A55" font-size="10" font-family="Space Grotesk, sans-serif">100%</text>
+    </svg>`;
+  }
+
+  function buildLearnKPICard(kpiId, kpi, c, color) {
+    const nodata = !c.ok;
+    const value  = c.ok ? c.value : null;
+    const thresholds = kpi.thresholds || [];
+    const traffic = value !== null ? getTrafficBand(value, thresholds) : { color: 'var(--text-muted)', label: '—', cls: '' };
+    const ACRONYMS = { kpi_ifn: 'IFN', kpi_tdc: 'TDC', kpi_irc: 'IRC' };
+    const acronym  = ACRONYMS[kpiId] || kpiId.replace('kpi_','').toUpperCase();
+
+    let html = `<div class="learn-card ${traffic.cls}">
+      <div class="learn-card-header">
+        <div class="learn-acronym-badge" style="background:${color}1A;color:${color};">${acronym}</div>
+        <div class="learn-header-info">
+          <div class="learn-kpi-name">${kpi.name}</div>
+          <div class="learn-kpi-desc">${kpi.description}</div>
+          <div class="learn-formula" title="${kpi.formula}">${kpi.formula}</div>
+        </div>
+      </div>`;
+
+    if (nodata) {
+      html += `<div class="learn-no-data">Sin datos suficientes para calcular.<br/><a href="upload.html">→ Cargar datos</a></div>`;
+    } else {
+      if (c.errors && c.errors.length)
+        html += `<div class="kpi-warn" style="margin:12px 16px 0;">⚠ ${c.errors.join(' | ')}</div>`;
+      html += `<div class="learn-gauge-area"><div class="learn-gauge-svg">${buildGaugeSVG(value, thresholds)}</div></div>`;
+      html += `<div class="traffic-bands">`;
+      thresholds.forEach(band => {
+        const dc = band.color === 'success' ? '#34D399' : band.color === 'warning' ? '#FBBF24' : '#F87171';
+        html += `<span class="traffic-dot" style="--dot-c:${dc};">${band.label}</span>`;
+      });
+      html += `</div>`;
+      html += `<div class="learn-trend-area">
+        <div class="learn-trend-label">Tendencia mensual</div>
+        <div class="learn-chart-wrap"><canvas id="chart-${kpiId}"></canvas></div>
+      </div>`;
+    }
+    html += `</div>`;
+    return html;
+  }
+
+  function buildLearnContent(kr, computed, color) {
+    let html = `<div class="learn-grid">`;
+    kr.kpis.forEach(kpiId => {
+      html += buildLearnKPICard(kpiId, CONFIG.kpis[kpiId], computed[kpiId], color);
+    });
+    html += `</div>`;
+
+    // Summary + methodology section
+    const metCount = kr.kpis.filter(id => computed[id].met === true).length;
+    const okCount  = kr.kpis.filter(id => computed[id].ok).length;
+    const ACRONYMS = { kpi_ifn: 'IFN', kpi_tdc: 'TDC', kpi_irc: 'IRC' };
+    const SHORTNAMES = {
+      kpi_ifn: 'Felicidad del Nodo',
+      kpi_tdc: 'Desarrollo de Competencias',
+      kpi_irc: 'Retención y Compromiso'
+    };
+
+    const sumCells = kr.kpis.map(id => {
+      const kpi     = CONFIG.kpis[id];
+      const c       = computed[id];
+      const value   = c.ok ? c.value : null;
+      const traffic = value !== null ? getTrafficBand(value, kpi.thresholds || []) : { color: 'var(--text-muted)', label: '—' };
+      const fmt     = c.ok ? KPIEngine.formatValue(c.value, kpi.unit) : '—';
+      return `<div class="learn-sum-cell">
+        <div class="learn-sum-acronym" style="color:${color};">${ACRONYMS[id] || id}</div>
+        <div class="learn-sum-val" style="color:${traffic.color};">${fmt}</div>
+        <div class="learn-sum-label">${SHORTNAMES[id] || kpi.name}</div>
+        <div class="learn-sum-status" style="color:${traffic.color};">${traffic.label}</div>
+      </div>`;
+    }).join('');
+
+    html += `<div class="learn-summary">
+      <div class="learn-summary-title">
+        Resumen — Perspectiva de Aprendizaje &amp; Crecimiento
+        <span style="flex:1;height:1px;background:rgba(167,139,250,0.18);display:block;"></span>
+        <span style="font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;color:#A78BFA;">${metCount}/${okCount} metas</span>
+      </div>
+      <div class="learn-summary-grid">${sumCells}</div>
+      <div class="learn-method-note">
+        <strong style="color:var(--text);">Metodología de medición:</strong>
+        <span class="learn-method-pill">IFN</span> Encuesta anónima Likert 1–5 · 8 preguntas · mensual · fórmula: (Σpuntajes / (respuestas×5)) × 100.
+        <span class="learn-method-pill">TDC</span> Bitácora de formación · meta 48 h/mes (16 h × 3 integrantes) · técnica y blanda.
+        <span class="learn-method-pill">IRC</span> Retención activa (peso 70%) + eNPS normalizado (peso 30%) · eNPS norm = (eNPS+100)/2/100.
+      </div>
+    </div>`;
+    return html;
   }
 
   // ── Tabs ─────────────────────────────────────────────────────────────────
@@ -498,6 +723,9 @@
         </div>
       </div>`;
 
+      if (kr.id === 'kr6') {
+        panels += buildLearnContent(kr, computed, color);
+      } else {
       panels += `<div class="kpi-grid">`;
       kr.kpis.forEach(kpiId => {
         const kpi = CONFIG.kpis[kpiId];
@@ -591,6 +819,7 @@
           </div>
         </div>`;
       }
+      } // end else (standard KR grid)
       panels += `</div>`;
     });
 
@@ -609,7 +838,7 @@
         'ORPEL · ' + CONFIG.krs.length + ' KRs · ' + Object.keys(CONFIG.kpis).length + ' KPIs · ' +
         new Date().toLocaleDateString('es-MX', {day:'2-digit',month:'long',year:'numeric'});
 
-      const DATA_VERSION = 'v2.1';
+      const DATA_VERSION = 'v2.2';
       if (localStorage.getItem('orpel_data_version') !== DATA_VERSION) {
         Object.keys(SCHEMA.tables).forEach(t => localStorage.removeItem('orpel_' + t));
         loadExampleAndRefresh();
@@ -689,6 +918,26 @@
         {incidencias_resueltas_plazo:11,incidencias_totales:13,fecha:'2026-01-31',tipo:'Errores menores'},
         {incidencias_resueltas_plazo:13,incidencias_totales:14,fecha:'2026-02-28',tipo:'Errores menores'},
         {incidencias_resueltas_plazo:10,incidencias_totales:12,fecha:'2026-03-31',tipo:'Correcciones'}
+      ],
+      // Perspectiva de Aprendizaje — 3 integrantes, 8 preguntas Likert 1-5
+      // IFN = (suma_puntajes / (total_respuestas × 5)) × 100
+      // total_respuestas = 3 integrantes × 8 preguntas = 24 → max puntaje = 120
+      encuesta_bienestar: [
+        {suma_puntajes:83, total_respuestas:24, fecha:'2026-01-31', periodo:'Enero 2026'},
+        {suma_puntajes:92, total_respuestas:24, fecha:'2026-02-28', periodo:'Febrero 2026'},
+        {suma_puntajes:101,total_respuestas:24, fecha:'2026-03-31', periodo:'Marzo 2026'}
+      ],
+      // TDC = (horas_completadas / horas_planificadas) × 100 — meta 48 h/mes
+      formacion_equipo: [
+        {horas_completadas:38, horas_planificadas:48, fecha:'2026-01-31', tipo_formacion:'Técnica + Blanda'},
+        {horas_completadas:44, horas_planificadas:48, fecha:'2026-02-28', tipo_formacion:'Técnica'},
+        {horas_completadas:46, horas_planificadas:48, fecha:'2026-03-31', tipo_formacion:'Técnica + Blanda'}
+      ],
+      // IRC = ((activos/total)×70) + ((enps+100)/200×30)
+      retencion_compromiso: [
+        {miembros_activos:3, total_miembros:3, enps:15,  fecha:'2026-01-31', periodo:'Enero 2026'},
+        {miembros_activos:2, total_miembros:3, enps:25,  fecha:'2026-02-28', periodo:'Febrero 2026'},
+        {miembros_activos:3, total_miembros:3, enps:50,  fecha:'2026-03-31', periodo:'Marzo 2026'}
       ]
     };
     Object.entries(EXAMPLE_DATA).forEach(([t, rows]) => DataManager.saveTable(t, rows));
